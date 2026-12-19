@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>手工烘焙坊｜雙週麵包預訂</title>
+  <style>
+    :root {
+      --bg: #faf6f0;
+      --surface: #ffffff;
+      --surface-soft: #f4ece1;
+      --text: #2c221e;
+      --muted: #6f5f56;
+      --accent: #a6542b;
+      --accent-dark: #87401d;
+      --accent-soft: #f7e6dc;
+      --border: #e6dacb;
+      --success-bg: #e7f4ea;
+      --success-text: #226635;
+      --danger-bg: #fdecec;
+      --danger-text: #a12b2b;
+      --closed-bg: #f1ece7;
+      --closed-text: #5d5049;
+      --radius: 14px;
+      --shadow: 0 4px 18px rgba(44, 34, 30, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding-bottom: 110px;
+    }
+
+    /* Header */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      flex-shrink: 0;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 20px 18px;
+    }
+
+    .demo-banner {
+      background: #fff5db;
+      border: 1px solid #ecd38c;
+      color: #6b4e00;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    /* Hero Info Card */
+    .hero-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+    }
+
+    .hero-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .status-pill.open {
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .status-pill.closed {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+
+    .announcement {
+      font-size: 0.96rem;
+      color: var(--text);
+      margin-bottom: 16px;
+      padding: 10px 14px;
+      background: var(--surface-soft);
+      border-radius: 10px;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+    }
+
+    .info-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #fffdfa;
+    }
+
+    .info-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .info-value {
+      font-size: 0.94rem;
+      font-weight: 600;
+    }
+
+    /* Menu Section */
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .section-note {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 14px;
+    }
+
+    .item-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .item-card.in-cart {
+      border-color: var(--accent);
+    }
+
+    .item-card.sold-out {
+      opacity: 0.68;
+      background: #faf8f6;
+    }
+
+    .item-photo {
+      width: 100%;
+      height: 170px;
+      object-fit: cover;
+      background: var(--surface-soft);
+      display: block;
+    }
+
+    .item-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 8px;
+    }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .item-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .item-sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .badge {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge-pack {
+      background: var(--surface-soft);
+      color: var(--muted);
+      display: inline-block;
+      margin-top: 2px;
+    }
+
+    .badge-soldout {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+
+    .item-desc {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .item-footer {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .item-price {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--accent-dark);
+    }
+
+    .qty-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .qty-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 1.15rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .qty-btn:hover:not(:disabled) {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .qty-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    .qty-num {
+      min-width: 24px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    /* Loading & Empty States */
+    .state-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    /* Sticky Bottom Cart Bar */
+    .cart-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -4px 20px rgba(44, 34, 30, 0.1);
+      padding: 12px 18px;
+      z-index: 30;
+    }
+
+    .cart-bar-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .cart-summary-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .cart-summary-total {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .primary-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 11px;
+      padding: 12px 22px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .primary-btn:hover:not(:disabled) {
+      background: var(--accent-dark);
+    }
+
+    .primary-btn:disabled {
+      background: #cbbdb5;
+      cursor: not-allowed;
+    }
+
+    .secondary-btn {
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 18px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 22, 18, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      width: 100%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.22);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 1.18rem;
+      font-weight: 800;
+    }
+
+    .close-btn {
+      border: none;
+      background: var(--surface-soft);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .order-list {
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+
+    .order-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 5px 0;
+      font-size: 0.93rem;
+    }
+
+    .order-total-row {
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px solid var(--border);
+      margin-top: 8px;
+      padding-top: 8px;
+      font-weight: 800;
+      font-size: 1.04rem;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.96rem;
+      font-family: inherit;
+      background: #fffdfa;
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      outline: 2px solid var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .error-msg {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .cash-reminder {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .receipt-box {
+      text-align: center;
+    }
+
+    .receipt-check {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: var(--success-bg);
+      color: var(--success-text);
+      font-size: 28px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 12px;
+    }
+
+    .receipt-id {
+      display: inline-block;
+      background: var(--surface-soft);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin: 6px 0 14px;
+    }
+
+    .receipt-details {
+      text-align: left;
+      background: #fffdfa;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+      font-size: 0.92rem;
+    }
+
+    .receipt-details p {
+      margin-bottom: 6px;
+    }
+
+    .receipt-details p:last-child {
+      margin-bottom: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation with Prominent Language Switcher -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🥖</div>
+        <div class="brand-title" id="brandTitle">手工烘焙坊</div>
+      </div>
+
+      <div class="lang-switch" role="group" aria-label="Language switcher">
+        <button type="button" class="lang-btn active" id="btnZh" onclick="setLanguage('zh')">繁體中文</button>
+        <button type="button" class="lang-btn" id="btnEn" onclick="setLanguage('en')">English</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="demoBanner" class="demo-banner"></div>
+
+    <!-- Store Info / Current Batch Banner -->
+    <section class="hero-card">
+      <div class="hero-header">
+        <span id="statusPill" class="status-pill open"></span>
+        <span id="paymentTag" style="font-size: 0.86rem; color: var(--muted); font-weight: 600;"></span>
+      </div>
+      <div id="announcementBox" class="announcement"></div>
+      <div class="info-grid">
+        <div class="info-box">
+          <div class="info-label" id="lblPickupDate"></div>
+          <div class="info-value" id="valPickupDate">—</div>
+        </div>
+        <div class="info-box">
+          <div class="info-label" id="lblPickupTime"></div>
+          <div class="info-value" id="valPickupTime">—</div>
+        </div>
+        <div class="info-box">
+          <div class="info-label" id="lblPickupLoc"></div>
+          <div class="info-value" id="valPickupLoc">—</div>
+        </div>
+        <div class="info-box">
+          <div class="info-label" id="lblDeadline"></div>
+          <div class="info-value" id="valDeadline">—</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Menu Grid -->
+    <section>
+      <div class="section-head">
+        <h2 class="section-title" id="menuHeading"></h2>
+        <span class="section-note" id="menuSubnote"></span>
+      </div>
+      <div id="menuContainer" class="state-box"></div>
+    </section>
+  </main>
+
+  <!-- Sticky Bottom Cart Bar -->
+  <div class="cart-bar">
+    <div class="cart-bar-inner">
+      <div>
+        <div class="cart-summary-label" id="cartCountLabel"></div>
+        <div class="cart-summary-total" id="cartTotalLabel">NT$ 0</div>
+      </div>
+      <button type="button" class="primary-btn" id="openCheckoutBtn" onclick="openCheckout()" disabled></button>
+    </div>
+  </div>
+
+  <!-- Checkout Modal -->
+  <div class="modal-backdrop" id="checkoutModal">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3 class="modal-title" id="modalCheckoutTitle"></h3>
+        <button type="button" class="close-btn" onclick="closeCheckout()" aria-label="Close">×</button>
+      </div>
+
+      <div class="order-list" id="checkoutItemsList"></div>
+
+      <div id="checkoutError" class="error-msg"></div>
+
+      <form id="orderForm" onsubmit="submitOrder(event)">
+        <div class="field">
+          <label for="customerName" id="lblName"></label>
+          <input type="text" id="customerName" required autocomplete="name" />
+        </div>
+        <div class="field">
+          <label for="customerContact" id="lblContact"></label>
+          <input type="text" id="customerContact" required autocomplete="tel" />
+        </div>
+        <div class="field">
+          <label for="customerNotes" id="lblNotes"></label>
+          <textarea id="customerNotes" rows="2"></textarea>
+        </div>
+
+        <p class="cash-reminder" id="cashReminder"></p>
+
+        <div class="modal-actions">
+          <button type="button" class="secondary-btn" id="btnCancelModal" onclick="closeCheckout()"></button>
+          <button type="submit" class="primary-btn" id="btnSubmitOrder"></button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Order Confirmation Receipt Modal -->
+  <div class="modal-backdrop" id="receiptModal">
+    <div class="modal receipt-box" role="dialog" aria-modal="true">
+      <div class="receipt-check">✓</div>
+      <h3 class="modal-title" id="receiptTitle"></h3>
+      <div class="receipt-id" id="receiptOrderId"></div>
+      <div class="receipt-details" id="receiptDetails"></div>
+      <p class="cash-reminder" id="receiptScreenshotNote"></p>
+      <button type="button" class="primary-btn" style="width: 100%;" id="btnNewOrder" onclick="finishOrder()"></button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BETWEEN THE QUOTES BELOW
+    //    Example: "https://script.google.com/macros/s/AKfycb.../exec"
+    // =========================================================================
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxpqeVuE0zp8rkIf_m6rJUB4xlnn9ToKYF-meRvl7KK_9QxudpKIh7YtdR_zGBl9sq5TQ/exec";
+
+    // =========================================================================
+    // 2. BILINGUAL UI DICTIONARY (Traditional Chinese default + English)
+    // =========================================================================
+    const I18N = {
+      zh: {
+        pageTitleSuffix: "雙週麵包預訂",
+        demoNotice: "目前為示範模式（尚未填入 Google Apps Script 網址）。填入網址後將自動連線至您的 Google 試算表。",
+        statusOpen: "開放預訂中",
+        statusClosed: "本期預訂已關閉",
+        paymentTag: "💵 現場取貨・現金付款",
+        pickupDate: "取貨日期",
+        pickupTime: "取貨時間",
+        pickupLocation: "取貨地點",
+        orderDeadline: "預訂截止時間",
+        menuHeading: "本期可預訂品項",
+        menuSubnote: "請選擇數量，於取貨時現金結帳",
+        loading: "正在載入最新菜單...",
+        loadError: "無法載入菜單，請稍後再試。",
+        retry: "重新載入",
+        noItems: "本期尚未上架預訂品項，請留意下次開單公告。",
+        soldOut: "已售完",
+        cartCount: (n) => `已選擇 ${n} 件商品`,
+        cartEmpty: "尚未選擇商品",
+        checkoutBtn: "查看訂單 / 預訂",
+        closedBtn: "目前暫停預訂",
+        modalTitle: "確認預訂資訊",
+        totalCashLabel: "取貨應付現金總計",
+        nameLabel: "您的姓名 *",
+        namePlaceholder: "請輸入取貨人姓名",
+        contactLabel: "聯絡電話或 LINE ID *",
+        contactPlaceholder: "例如：0912-345-678 或 LINE ID",
+        notesLabel: "備註（選填）",
+        notesPlaceholder: "例如：預計 16:00 取貨、需要切片等",
+        cashReminder: "提醒：本網站不收線上款項，請於取貨當天現場以現金付款。",
+        cancel: "返回修改",
+        submit: "確認送出預訂",
+        submitting: "送出中...",
+        errMissingInfo: "請完整填寫姓名與聯絡方式。",
+        errNetwork: "送出失敗，請檢查網路連線後再試一次。",
+        receiptTitle: "預訂成功！",
+        receiptOrderNo: "訂單編號",
+        receiptName: "訂購人",
+        receiptPickup: "取貨時間",
+        receiptLocation: "取貨地點",
+        receiptItems: "預訂品項",
+        receiptTotal: "現場應付現金",
+        receiptScreenshot: "建議截圖保存此畫面，取貨時告知姓名即可。",
+        newOrderBtn: "完成並返回首頁"
+      },
+      en: {
+        pageTitleSuffix: "Bi-Weekly Bread Preorder",
+        demoNotice: "Demo Mode active (APPS_SCRIPT_URL is empty). Paste your Web App URL in index.html to connect to your live Google Sheet.",
+        statusOpen: "Preorders Open",
+        statusClosed: "Preorders Closed",
+        paymentTag: "💵 Pickup Only · Cash at Pickup",
+        pickupDate: "Pickup Date",
+        pickupTime: "Pickup Hours",
+        pickupLocation: "Pickup Location",
+        orderDeadline: "Order Cutoff",
+        menuHeading: "Available This Bake",
+        menuSubnote: "Select quantities below · Pay cash on pickup",
+        loading: "Loading current menu...",
+        loadError: "Could not load the menu. Please try again.",
+        retry: "Retry",
+        noItems: "No items are currently open for preorder. Please check back for our next bake!",
+        soldOut: "Sold Out",
+        cartCount: (n) => `${n} item${n === 1 ? "" : "s"} selected`,
+        cartEmpty: "No items selected",
+        checkoutBtn: "Review & Preorder",
+        closedBtn: "Preorders Closed",
+        modalTitle: "Confirm Your Preorder",
+        totalCashLabel: "Total Cash Due at Pickup",
+        nameLabel: "Your Name *",
+        namePlaceholder: "Full name for pickup",
+        contactLabel: "Phone Number or LINE ID *",
+        contactPlaceholder: "e.g., 0912-345-678 or LINE ID",
+        notesLabel: "Notes (Optional)",
+        notesPlaceholder: "e.g., Estimated pickup time or special requests",
+        cashReminder: "Note: No online payment is collected. Please pay in cash when you pick up your order.",
+        cancel: "Back",
+        submit: "Place Preorder",
+        submitting: "Submitting...",
+        errMissingInfo: "Please enter both your name and phone number or LINE ID.",
+        errNetwork: "Could not submit your order. Please check your connection and try again.",
+        receiptTitle: "Preorder Confirmed!",
+        receiptOrderNo: "Order ID",
+        receiptName: "Customer",
+        receiptPickup: "Pickup Window",
+        receiptLocation: "Location",
+        receiptItems: "Items",
+        receiptTotal: "Cash Due at Pickup",
+        receiptScreenshot: "Please take a screenshot of this confirmation for your records.",
+        newOrderBtn: "Done & Return to Menu"
+      }
+    };
+
+    // Fallback data shown only while APPS_SCRIPT_URL is empty
+    const DEMO_DATA = {
+      settings: {
+        bakeryNameZh: "手工烘焙坊",
+        bakeryNameEn: "Artisan Bread Preorder",
+        storeStatus: "Open",
+        batchDate: "2026-12-26",
+        pickupTime: "14:00 - 18:00",
+        pickupLocation: "現場取貨 (Cash on Pickup)",
+        orderDeadline: "2026-12-24 20:00",
+        announcement: "每兩週出爐一次！請於截止前預訂，取貨當日現場現金付款。"
+      },
+      menu: [
+        { id: "B01", nameZh: "原味巧巴達", nameEn: "Ciabatta", price: 170, packSize: "", status: "Open", description: "", photoUrl: "" },
+        { id: "B04", nameZh: "麥香核桃", nameEn: "Wholemeal walnut bread / loaf", price: 180, packSize: "", status: "Open", description: "", photoUrl: "" },
+        { id: "B05", nameZh: "半奶生土司", nameEn: "Semi-milk toast", price: 180, packSize: "", status: "Sold Out", description: "", photoUrl: "" },
+        { id: "B07", nameZh: "牛奶圓麵包", nameEn: "Milk buns", price: 200, packSize: "4 pcs (4入)", status: "Open", description: "", photoUrl: "" },
+        { id: "B09", nameZh: "全麥原味貝果", nameEn: "Wholemeal bagels", price: 200, packSize: "4 pcs (4入)", status: "Open", description: "", photoUrl: "" },
+        { id: "B14", nameZh: "小法棍", nameEn: "French rolls", price: 200, packSize: "4 pcs (4入)", status: "Open", description: "", photoUrl: "" }
+      ]
+    };
+
+    // App State
+    let currentLang = "zh";
+    let storeSettings = null;
+    let menuItems = [];
+    let cart = {}; // { itemId: qty }
+    let lastReceipt = null;
+    let isLoading = true;
+    let loadFailed = false;
+
+    function t(key) {
+      return I18N[currentLang][key];
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // Format pack strings like "4 pcs (4入)" or "1 bag (一袋)" cleanly per language
+    function formatPackSize(raw) {
+      const text = String(raw || "").trim();
+      if (!text) return "";
+      const match = text.match(/^(.+?)\s*\((.+?)\)$/);
+      if (match) {
+        return currentLang === "zh" ? match[2].trim() : match[1].trim();
+      }
+      return text;
+    }
+
+    function isStoreOpen() {
+      return storeSettings && String(storeSettings.storeStatus).toLowerCase() === "open";
+    }
+
+    function setLanguage(lang) {
+      currentLang = lang === "en" ? "en" : "zh";
+      document.documentElement.lang = currentLang === "zh" ? "zh-Hant" : "en";
+      document.getElementById("btnZh").classList.toggle("active", currentLang === "zh");
+      document.getElementById("btnEn").classList.toggle("active", currentLang === "en");
+      renderAll();
+    }
+
+    async function loadStoreData() {
+      isLoading = true;
+      loadFailed = false;
+      renderAll();
+
+      if (!APPS_SCRIPT_URL.trim()) {
+        storeSettings = DEMO_DATA.settings;
+        menuItems = DEMO_DATA.menu;
+        isLoading = false;
+        renderAll();
+        return;
+      }
+
+      try {
+        const res = await fetch(APPS_SCRIPT_URL.trim(), { method: "GET", redirect: "follow" });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error || "Failed to load");
+        storeSettings = data.settings;
+        menuItems = Array.isArray(data.menu) ? data.menu : [];
+        isLoading = false;
+      } catch (err) {
+        console.error(err);
+        isLoading = false;
+        loadFailed = true;
+      }
+      renderAll();
+    }
+
+    function updateQty(itemId, delta) {
+      const item = menuItems.find((m) => m.id === itemId);
+      if (!item || !isStoreOpen() || String(item.status).toLowerCase() !== "open") return;
+      const next = (cart[itemId] || 0) + delta;
+      if (next <= 0) {
+        delete cart[itemId];
+      } else {
+        cart[itemId] = next;
+      }
+      renderMenu();
+      renderCartBar();
+    }
+
+    function getCartTotals() {
+      let totalQty = 0;
+      let totalCash = 0;
+      const lines = [];
+      menuItems.forEach((item) => {
+        const qty = cart[item.id] || 0;
+        if (qty > 0 && String(item.status).toLowerCase() === "open") {
+          const lineTotal = item.price * qty;
+          totalQty += qty;
+          totalCash += lineTotal;
+          lines.push({ item, qty, lineTotal });
+        }
+      });
+      return { totalQty, totalCash, lines };
+    }
+
+    function renderAll() {
+      // Demo notice
+      const demoBanner = document.getElementById("demoBanner");
+      if (!APPS_SCRIPT_URL.trim()) {
+        demoBanner.style.display = "block";
+        demoBanner.textContent = t("demoNotice");
+      } else {
+        demoBanner.style.display = "none";
+      }
+
+      // Brand title & page title
+      const brandName = storeSettings
+        ? (currentLang === "zh" ? storeSettings.bakeryNameZh : storeSettings.bakeryNameEn)
+        : (currentLang === "zh" ? "手工烘焙坊" : "Artisan Bread Preorder");
+      document.getElementById("brandTitle").textContent = brandName;
+      document.title = `${brandName}｜${t("pageTitleSuffix")}`;
+
+      // Hero info labels
+      document.getElementById("paymentTag").textContent = t("paymentTag");
+      document.getElementById("lblPickupDate").textContent = t("pickupDate");
+      document.getElementById("lblPickupTime").textContent = t("pickupTime");
+      document.getElementById("lblPickupLoc").textContent = t("pickupLocation");
+      document.getElementById("lblDeadline").textContent = t("orderDeadline");
+      document.getElementById("menuHeading").textContent = t("menuHeading");
+      document.getElementById("menuSubnote").textContent = t("menuSubnote");
+
+      // Hero values
+      const pill = document.getElementById("statusPill");
+      if (storeSettings) {
+        const open = isStoreOpen();
+        pill.className = "status-pill " + (open ? "open" : "closed");
+        pill.textContent = (open ? "● " : "● ") + (open ? t("statusOpen") : t("statusClosed"));
+        document.getElementById("valPickupDate").textContent = storeSettings.batchDate || "—";
+        document.getElementById("valPickupTime").textContent = storeSettings.pickupTime || "—";
+        document.getElementById("valPickupLoc").textContent = storeSettings.pickupLocation || "—";
+        document.getElementById("valDeadline").textContent = storeSettings.orderDeadline || "—";
+
+        const annBox = document.getElementById("announcementBox");
+        if (storeSettings.announcement) {
+          annBox.style.display = "block";
+          annBox.textContent = storeSettings.announcement;
+        } else {
+          annBox.style.display = "none";
+        }
+      } else {
+        pill.className = "status-pill open";
+        pill.textContent = t("loading");
+        document.getElementById("announcementBox").style.display = "none";
+      }
+
+      renderMenu();
+      renderCartBar();
+      renderCheckoutLabels();
+      if (lastReceipt && document.getElementById("receiptModal").classList.contains("show")) {
+        renderReceiptModal();
+      }
+    }
+
+    function renderMenu() {
+      const container = document.getElementById("menuContainer");
+
+      if (isLoading) {
+        container.className = "state-box";
+        container.innerHTML = `<p>${escapeHtml(t("loading"))}</p>`;
+        return;
+      }
+
+      if (loadFailed) {
+        container.className = "state-box";
+        container.innerHTML = `
+          <p style="margin-bottom:12px;">${escapeHtml(t("loadError"))}</p>
+          <button type="button" class="secondary-btn" onclick="loadStoreData()">${escapeHtml(t("retry"))}</button>
+        `;
+        return;
+      }
+
+      if (!menuItems.length) {
+        container.className = "state-box";
+        container.innerHTML = `<p>${escapeHtml(t("noItems"))}</p>`;
+        return;
+      }
+
+      const openStore = isStoreOpen();
+      container.className = "menu-grid";
+      container.innerHTML = menuItems.map((item) => {
+        const isSoldOut = String(item.status).toLowerCase() !== "open";
+        const qty = cart[item.id] || 0;
+        const primaryName = currentLang === "zh" ? item.nameZh : (item.nameEn || item.nameZh);
+        const packLabel = formatPackSize(item.packSize);
+        const disabledAttr = (!openStore || isSoldOut) ? "disabled" : "";
+
+        return `
+          <article class="item-card ${isSoldOut ? "sold-out" : ""} ${qty > 0 ? "in-cart" : ""}">
+            ${item.photoUrl ? `<img class="item-photo" src="${escapeHtml(item.photoUrl)}" alt="${escapeHtml(primaryName)}" loading="lazy" />` : ""}
+            <div class="item-body">
+              <div class="item-top">
+                <div>
+                  <div class="item-name">${escapeHtml(primaryName)}</div>
+                  ${packLabel ? `<span class="badge badge-pack">${escapeHtml(packLabel)}</span>` : ""}
+                </div>
+                ${isSoldOut ? `<span class="badge badge-soldout">${escapeHtml(t("soldOut"))}</span>` : ""}
+              </div>
+              ${item.description ? `<p class="item-desc">${escapeHtml(item.description)}</p>` : ""}
+              <div class="item-footer">
+                <div class="item-price">NT$ ${Number(item.price).toLocaleString()}</div>
+                <div class="qty-control">
+                  <button type="button" class="qty-btn" onclick="updateQty('${escapeHtml(item.id)}', -1)" ${qty === 0 || !openStore || isSoldOut ? "disabled" : ""} aria-label="Decrease">−</button>
+                  <span class="qty-num">${qty}</span>
+                  <button type="button" class="qty-btn" onclick="updateQty('${escapeHtml(item.id)}', 1)" ${disabledAttr} aria-label="Increase">+</button>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderCartBar() {
+      const { totalQty, totalCash } = getCartTotals();
+      const openStore = isStoreOpen();
+      document.getElementById("cartCountLabel").textContent =
+        totalQty > 0 ? t("cartCount")(totalQty) : t("cartEmpty");
+      document.getElementById("cartTotalLabel").textContent = `NT$ ${totalCash.toLocaleString()}`;
+
+      const btn = document.getElementById("openCheckoutBtn");
+      btn.textContent = openStore ? t("checkoutBtn") : t("closedBtn");
+      btn.disabled = !openStore || totalQty === 0;
+    }
+
+    function renderCheckoutLabels() {
+      document.getElementById("modalCheckoutTitle").textContent = t("modalTitle");
+      document.getElementById("lblName").textContent = t("nameLabel");
+      document.getElementById("customerName").placeholder = t("namePlaceholder");
+      document.getElementById("lblContact").textContent = t("contactLabel");
+      document.getElementById("customerContact").placeholder = t("contactPlaceholder");
+      document.getElementById("lblNotes").textContent = t("notesLabel");
+      document.getElementById("customerNotes").placeholder = t("notesPlaceholder");
+      document.getElementById("cashReminder").textContent = t("cashReminder");
+      document.getElementById("btnCancelModal").textContent = t("cancel");
+      const submitBtn = document.getElementById("btnSubmitOrder");
+      if (!submitBtn.disabled) submitBtn.textContent = t("submit");
+
+      if (document.getElementById("checkoutModal").classList.contains("show")) {
+        renderCheckoutSummary();
+      }
+    }
+
+    function renderCheckoutSummary() {
+      const { lines, totalCash } = getCartTotals();
+      const listEl = document.getElementById("checkoutItemsList");
+      listEl.innerHTML = lines.map(({ item, qty, lineTotal }) => {
+        const name = currentLang === "zh" ? item.nameZh : (item.nameEn || item.nameZh);
+        return `
+          <div class="order-row">
+            <span>${escapeHtml(name)} × ${qty}</span>
+            <span>NT$ ${lineTotal.toLocaleString()}</span>
+          </div>
+        `;
+      }).join("") + `
+        <div class="order-total-row">
+          <span>${escapeHtml(t("totalCashLabel"))}</span>
+          <span>NT$ ${totalCash.toLocaleString()}</span>
+        </div>
+      `;
+    }
+
+    function openCheckout() {
+      const { totalQty } = getCartTotals();
+      if (totalQty === 0 || !isStoreOpen()) return;
+      document.getElementById("checkoutError").style.display = "none";
+      renderCheckoutLabels();
+      renderCheckoutSummary();
+      document.getElementById("checkoutModal").classList.add("show");
+    }
+
+    function closeCheckout() {
+      document.getElementById("checkoutModal").classList.remove("show");
+    }
+
+    async function submitOrder(event) {
+      event.preventDefault();
+      const errBox = document.getElementById("checkoutError");
+      errBox.style.display = "none";
+
+      const customerName = document.getElementById("customerName").value.trim();
+      const contact = document.getElementById("customerContact").value.trim();
+      const notes = document.getElementById("customerNotes").value.trim();
+      const { lines, totalCash } = getCartTotals();
+
+      if (!customerName || !contact) {
+        errBox.textContent = t("errMissingInfo");
+        errBox.style.display = "block";
+        return;
+      }
+
+      const submitBtn = document.getElementById("btnSubmitOrder");
+      submitBtn.disabled = true;
+      submitBtn.textContent = t("submitting");
+
+      const payload = {
+        customerName,
+        contact,
+        notes,
+        items: lines.map(({ item, qty }) => ({ id: item.id, qty }))
+      };
+
+      // Demo Mode simulation when no URL is set yet
+      if (!APPS_SCRIPT_URL.trim()) {
+        await new Promise((r) => setTimeout(r, 450));
+        lastReceipt = {
+          orderId: "DEMO-" + (storeSettings.batchDate || "0000").replace(/-/g, "") + "-001",
+          customerName,
+          batchDate: storeSettings.batchDate,
+          pickupTime: storeSettings.pickupTime,
+          pickupLocation: storeSettings.pickupLocation,
+          totalCash,
+          lines
+        };
+        submitBtn.disabled = false;
+        submitBtn.textContent = t("submit");
+        closeCheckout();
+        showReceipt();
+        return;
+      }
+
+      try {
+        const res = await fetch(APPS_SCRIPT_URL.trim(), {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!data.success) {
+          throw new Error(data.error || t("errNetwork"));
+        }
+
+        lastReceipt = {
+          orderId: data.orderId,
+          customerName,
+          batchDate: data.batchDate || storeSettings.batchDate,
+          pickupTime: data.pickupTime || storeSettings.pickupTime,
+          pickupLocation: data.pickupLocation || storeSettings.pickupLocation,
+          totalCash: data.totalCash,
+          lines
+        };
+
+        closeCheckout();
+        showReceipt();
+      } catch (err) {
+        errBox.textContent = err.message || t("errNetwork");
+        errBox.style.display = "block";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = t("submit");
+      }
+    }
+
+    function showReceipt() {
+      renderReceiptModal();
+      document.getElementById("receiptModal").classList.add("show");
+    }
+
+    function renderReceiptModal() {
+      if (!lastReceipt) return;
+      document.getElementById("receiptTitle").textContent = t("receiptTitle");
+      document.getElementById("receiptOrderId").textContent =
+        `${t("receiptOrderNo")}: ${lastReceipt.orderId}`;
+
+      const itemSummary = lastReceipt.lines.map(({ item, qty }) => {
+        const name = currentLang === "zh" ? item.nameZh : (item.nameEn || item.nameZh);
+        return `${name} × ${qty}`;
+      }).join("、");
+
+      document.getElementById("receiptDetails").innerHTML = `
+        <p><strong>${escapeHtml(t("receiptName"))}：</strong>${escapeHtml(lastReceipt.customerName)}</p>
+        <p><strong>${escapeHtml(t("receiptPickup"))}：</strong>${escapeHtml(lastReceipt.batchDate)} ${escapeHtml(lastReceipt.pickupTime)}</p>
+        <p><strong>${escapeHtml(t("receiptLocation"))}：</strong>${escapeHtml(lastReceipt.pickupLocation)}</p>
+        <p><strong>${escapeHtml(t("receiptItems"))}：</strong>${escapeHtml(itemSummary)}</p>
+        <p><strong>${escapeHtml(t("receiptTotal"))}：</strong>NT$ ${Number(lastReceipt.totalCash).toLocaleString()}</p>
+      `;
+
+      document.getElementById("receiptScreenshotNote").textContent = t("receiptScreenshot");
+      document.getElementById("btnNewOrder").textContent = t("newOrderBtn");
+    }
+
+    function finishOrder() {
+      document.getElementById("receiptModal").classList.remove("show");
+      cart = {};
+      lastReceipt = null;
+      document.getElementById("orderForm").reset();
+      renderMenu();
+      renderCartBar();
+      loadStoreData(); // Refresh live menu in case any item changed to Sold Out
+    }
+
+    // Initialize on load
+    loadStoreData();
+  </script>
+</body>
+</html>
