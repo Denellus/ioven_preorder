@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>手工烘焙坊｜雙週麵包預訂</title>
+  <title>i Oven 麵包預訂｜雙週麵包預訂</title>
   <style>
     :root {
       --bg: #faf6f0;
@@ -19,8 +19,6 @@
       --success-text: #226635;
       --danger-bg: #fdecec;
       --danger-text: #a12b2b;
-      --closed-bg: #f1ece7;
-      --closed-text: #5d5049;
       --radius: 14px;
       --shadow: 0 4px 18px rgba(44, 34, 30, 0.06);
     }
@@ -32,7 +30,7 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.55;
-      padding-bottom: 110px;
+      padding-bottom: 120px;
     }
 
     /* Header */
@@ -47,11 +45,12 @@
     .topbar-inner {
       max-width: 920px;
       margin: 0 auto;
-      padding: 14px 18px;
+      padding: 12px 18px;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px 12px;
     }
 
     .brand {
@@ -80,6 +79,33 @@
       text-overflow: ellipsis;
     }
 
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .about-top-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fffdfa;
+      color: var(--accent-dark);
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .about-top-link:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
     .lang-switch {
       display: inline-flex;
       background: var(--surface-soft);
@@ -93,7 +119,7 @@
       border: none;
       background: transparent;
       color: var(--muted);
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 600;
       padding: 6px 12px;
       border-radius: 999px;
@@ -199,8 +225,10 @@
     /* Menu Section */
     .section-head {
       display: flex;
+      flex-wrap: wrap;
       align-items: baseline;
       justify-content: space-between;
+      gap: 6px;
       margin-bottom: 14px;
     }
 
@@ -266,12 +294,6 @@
     .item-name {
       font-size: 1.05rem;
       font-weight: 700;
-    }
-
-    .item-sub {
-      font-size: 0.84rem;
-      color: var(--muted);
-      margin-top: 2px;
     }
 
     .badge {
@@ -361,6 +383,58 @@
       padding: 36px 20px;
       text-align: center;
       color: var(--muted);
+    }
+
+    /* About i Oven Footer Card */
+    .about-footer-card {
+      margin-top: 28px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .about-footer-text {
+      flex: 1 1 260px;
+    }
+
+    .about-footer-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .about-footer-desc {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .about-footer-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      color: var(--accent-dark);
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .about-footer-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
     }
 
     /* Sticky Bottom Cart Bar */
@@ -600,17 +674,27 @@
 </head>
 <body>
 
-  <!-- Top Navigation with Prominent Language Switcher -->
+  <!-- Top Navigation with About i Oven Link & Language Switcher -->
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">🥖</div>
-        <div class="brand-title" id="brandTitle">手工烘焙坊</div>
+        <div class="brand-title" id="brandTitle">i Oven 麵包預訂</div>
       </div>
 
-      <div class="lang-switch" role="group" aria-label="Language switcher">
-        <button type="button" class="lang-btn active" id="btnZh" onclick="setLanguage('zh')">繁體中文</button>
-        <button type="button" class="lang-btn" id="btnEn" onclick="setLanguage('en')">English</button>
+      <div class="topbar-actions">
+        <a
+          id="aboutTopLink"
+          class="about-top-link"
+          href="https://ioventaiwan.wixsite.com/ioventaiwan"
+          target="_blank"
+          rel="noopener noreferrer"
+        >關於 i Oven ↗</a>
+
+        <div class="lang-switch" role="group" aria-label="Language switcher">
+          <button type="button" class="lang-btn active" id="btnZh" onclick="setLanguage('zh')">繁體中文</button>
+          <button type="button" class="lang-btn" id="btnEn" onclick="setLanguage('en')">English</button>
+        </div>
       </div>
     </div>
   </header>
@@ -653,6 +737,21 @@
       </div>
       <div id="menuContainer" class="state-box"></div>
     </section>
+
+    <!-- About i Oven Footer Card -->
+    <footer class="about-footer-card">
+      <div class="about-footer-text">
+        <div class="about-footer-title" id="footerTitle">想認識更多 i Oven 的故事嗎？</div>
+        <p class="about-footer-desc" id="footerDesc">瀏覽我們的木柴石窯烘焙理念、歐式手工蛋糕、窯烤披薩與花蓮店面資訊。</p>
+      </div>
+      <a
+        id="footerSiteBtn"
+        class="about-footer-btn"
+        href="https://ioventaiwan.wixsite.com/ioventaiwan"
+        target="_blank"
+        rel="noopener noreferrer"
+      >前往 i Oven 官方網站 ↗</a>
+    </footer>
   </main>
 
   <!-- Sticky Bottom Cart Bar -->
@@ -716,10 +815,10 @@
 
   <script>
     // =========================================================================
-    // 1. PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BETWEEN THE QUOTES BELOW
-    //    Example: "https://script.google.com/macros/s/AKfycb.../exec"
+    // 1. LIVE GOOGLE APPS SCRIPT & MAIN WIX WEBSITE LINKS
     // =========================================================================
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxpqeVuE0zp8rkIf_m6rJUB4xlnn9ToKYF-meRvl7KK_9QxudpKIh7YtdR_zGBl9sq5TQ/exec";
+    const MAIN_SITE_URL = "https://ioventaiwan.wixsite.com/ioventaiwan";
 
     // =========================================================================
     // 2. BILINGUAL UI DICTIONARY (Traditional Chinese default + English)
@@ -727,6 +826,10 @@
     const I18N = {
       zh: {
         pageTitleSuffix: "雙週麵包預訂",
+        aboutTopLink: "關於 i Oven ↗",
+        footerTitle: "想認識更多 i Oven 的故事嗎？",
+        footerDesc: "瀏覽我們的木柴石窯烘焙理念、歐式手工蛋糕、窯烤披薩與花蓮店面資訊。",
+        footerBtn: "前往 i Oven 官方網站 ↗",
         demoNotice: "目前為示範模式（尚未填入 Google Apps Script 網址）。填入網址後將自動連線至您的 Google 試算表。",
         statusOpen: "開放預訂中",
         statusClosed: "本期預訂已關閉",
@@ -772,6 +875,10 @@
       },
       en: {
         pageTitleSuffix: "Bi-Weekly Bread Preorder",
+        aboutTopLink: "About i Oven ↗",
+        footerTitle: "Want to learn more about i Oven?",
+        footerDesc: "Explore our woodfire stone oven story, European cakes, Neapolitan pizzas, and Hualien shop details.",
+        footerBtn: "Visit i Oven Website ↗",
         demoNotice: "Demo Mode active (APPS_SCRIPT_URL is empty). Paste your Web App URL in index.html to connect to your live Google Sheet.",
         statusOpen: "Preorders Open",
         statusClosed: "Preorders Closed",
@@ -817,15 +924,15 @@
       }
     };
 
-    // Fallback data shown only while APPS_SCRIPT_URL is empty
+    // Fallback data shown only if APPS_SCRIPT_URL is empty
     const DEMO_DATA = {
       settings: {
-        bakeryNameZh: "手工烘焙坊",
-        bakeryNameEn: "Artisan Bread Preorder",
+        bakeryNameZh: "i Oven 麵包預訂",
+        bakeryNameEn: "i Oven Bread Preorder",
         storeStatus: "Open",
         batchDate: "2026-12-26",
         pickupTime: "14:00 - 18:00",
-        pickupLocation: "現場取貨 (Cash on Pickup)",
+        pickupLocation: "花蓮市林森路315巷45號 (Cash on Pickup)",
         orderDeadline: "2026-12-24 20:00",
         announcement: "每兩週出爐一次！請於截止前預訂，取貨當日現場現金付款。"
       },
@@ -843,7 +950,7 @@
     let currentLang = "zh";
     let storeSettings = null;
     let menuItems = [];
-    let cart = {}; // { itemId: qty }
+    let cart = {};
     let lastReceipt = null;
     let isLoading = true;
     let loadFailed = false;
@@ -861,7 +968,6 @@
         .replace(/'/g, "&#39;");
     }
 
-    // Format pack strings like "4 pcs (4入)" or "1 bag (一袋)" cleanly per language
     function formatPackSize(raw) {
       const text = String(raw || "").trim();
       if (!text) return "";
@@ -942,7 +1048,6 @@
     }
 
     function renderAll() {
-      // Demo notice
       const demoBanner = document.getElementById("demoBanner");
       if (!APPS_SCRIPT_URL.trim()) {
         demoBanner.style.display = "block";
@@ -951,12 +1056,22 @@
         demoBanner.style.display = "none";
       }
 
-      // Brand title & page title
       const brandName = storeSettings
         ? (currentLang === "zh" ? storeSettings.bakeryNameZh : storeSettings.bakeryNameEn)
-        : (currentLang === "zh" ? "手工烘焙坊" : "Artisan Bread Preorder");
+        : (currentLang === "zh" ? "i Oven 麵包預訂" : "i Oven Bread Preorder");
       document.getElementById("brandTitle").textContent = brandName;
       document.title = `${brandName}｜${t("pageTitleSuffix")}`;
+
+      // About i Oven links (top bar + footer card)
+      const topLink = document.getElementById("aboutTopLink");
+      topLink.textContent = t("aboutTopLink");
+      topLink.href = MAIN_SITE_URL;
+
+      document.getElementById("footerTitle").textContent = t("footerTitle");
+      document.getElementById("footerDesc").textContent = t("footerDesc");
+      const footerBtn = document.getElementById("footerSiteBtn");
+      footerBtn.textContent = t("footerBtn");
+      footerBtn.href = MAIN_SITE_URL;
 
       // Hero info labels
       document.getElementById("paymentTag").textContent = t("paymentTag");
@@ -967,12 +1082,11 @@
       document.getElementById("menuHeading").textContent = t("menuHeading");
       document.getElementById("menuSubnote").textContent = t("menuSubnote");
 
-      // Hero values
       const pill = document.getElementById("statusPill");
       if (storeSettings) {
         const open = isStoreOpen();
         pill.className = "status-pill " + (open ? "open" : "closed");
-        pill.textContent = (open ? "● " : "● ") + (open ? t("statusOpen") : t("statusClosed"));
+        pill.textContent = "● " + (open ? t("statusOpen") : t("statusClosed"));
         document.getElementById("valPickupDate").textContent = storeSettings.batchDate || "—";
         document.getElementById("valPickupTime").textContent = storeSettings.pickupTime || "—";
         document.getElementById("valPickupLoc").textContent = storeSettings.pickupLocation || "—";
@@ -1147,7 +1261,6 @@
         items: lines.map(({ item, qty }) => ({ id: item.id, qty }))
       };
 
-      // Demo Mode simulation when no URL is set yet
       if (!APPS_SCRIPT_URL.trim()) {
         await new Promise((r) => setTimeout(r, 450));
         lastReceipt = {
@@ -1234,10 +1347,9 @@
       document.getElementById("orderForm").reset();
       renderMenu();
       renderCartBar();
-      loadStoreData(); // Refresh live menu in case any item changed to Sold Out
+      loadStoreData();
     }
 
-    // Initialize on load
     loadStoreData();
   </script>
 </body>
