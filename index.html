@@ -19,6 +19,8 @@
       --success-text: #226635;
       --danger-bg: #fdecec;
       --danger-text: #a12b2b;
+      --info-bg: #e8f1fb;
+      --info-text: #1b5ea8;
       --radius: 14px;
       --shadow: 0 4px 18px rgba(44, 34, 30, 0.06);
     }
@@ -86,10 +88,10 @@
       flex-wrap: wrap;
     }
 
-    .about-top-link {
+    .nav-pill-btn {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 6px;
       padding: 7px 12px;
       border-radius: 999px;
       border: 1px solid var(--border);
@@ -97,13 +99,29 @@
       color: var(--accent-dark);
       font-size: 0.84rem;
       font-weight: 600;
+      font-family: inherit;
       text-decoration: none;
+      cursor: pointer;
       transition: background 0.15s ease, border-color 0.15s ease;
     }
 
-    .about-top-link:hover {
+    .nav-pill-btn:hover {
       background: var(--accent-soft);
       border-color: var(--accent);
+    }
+
+    .order-count-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 19px;
+      height: 19px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.74rem;
+      font-weight: 700;
     }
 
     .lang-switch {
@@ -316,6 +334,21 @@
       color: var(--danger-text);
     }
 
+    .badge-active {
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .badge-cancelled {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+
+    .badge-pickedup {
+      background: var(--info-bg);
+      color: var(--info-text);
+    }
+
     .item-desc {
       font-size: 0.88rem;
       color: var(--muted);
@@ -478,6 +511,7 @@
       padding: 12px 22px;
       font-size: 0.98rem;
       font-weight: 700;
+      font-family: inherit;
       cursor: pointer;
       transition: background 0.15s ease;
     }
@@ -499,7 +533,42 @@
       padding: 10px 18px;
       font-size: 0.94rem;
       font-weight: 600;
+      font-family: inherit;
       cursor: pointer;
+    }
+
+    .danger-outline-btn {
+      background: #fff;
+      color: var(--danger-text);
+      border: 1px solid #eabcbc;
+      border-radius: 9px;
+      padding: 7px 14px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .danger-outline-btn:hover:not(:disabled) {
+      background: var(--danger-bg);
+    }
+
+    .danger-solid-btn {
+      background: var(--danger-text);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 7px 14px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .danger-solid-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     /* Modal */
@@ -521,7 +590,7 @@
     .modal {
       background: var(--surface);
       width: 100%;
-      max-width: 500px;
+      max-width: 520px;
       max-height: 90vh;
       overflow-y: auto;
       border-radius: 16px;
@@ -534,6 +603,7 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 14px;
+      gap: 10px;
     }
 
     .modal-title {
@@ -550,6 +620,7 @@
       font-size: 1.1rem;
       cursor: pointer;
       color: var(--text);
+      flex-shrink: 0;
     }
 
     .order-list {
@@ -670,11 +741,110 @@
     .receipt-details p:last-child {
       margin-bottom: 0;
     }
+
+    /* My Orders Modal Cards */
+    .history-note {
+      font-size: 0.84rem;
+      color: var(--muted);
+      background: var(--surface-soft);
+      padding: 9px 12px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+
+    .history-sync-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    .history-card {
+      border: 1px solid var(--border);
+      background: #fffdfa;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .history-card.is-cancelled {
+      opacity: 0.72;
+      background: #faf8f6;
+    }
+
+    .history-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .history-id {
+      font-weight: 800;
+      font-size: 0.94rem;
+      color: var(--text);
+    }
+
+    .history-meta {
+      font-size: 0.87rem;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .history-meta strong {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .history-card-foot {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .history-total {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--accent-dark);
+    }
+
+    .cancel-confirm-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .cancel-locked-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .text-link-btn {
+      border: none;
+      background: transparent;
+      color: var(--accent-dark);
+      font-size: 0.83rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      text-decoration: underline;
+    }
   </style>
 </head>
 <body>
 
-  <!-- Top Navigation with About i Oven Link & Language Switcher -->
+  <!-- Top Navigation with My Orders, About i Oven & Language Switcher -->
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
@@ -683,9 +853,14 @@
       </div>
 
       <div class="topbar-actions">
+        <button type="button" id="myOrdersBtn" class="nav-pill-btn" onclick="openMyOrders()">
+          <span id="myOrdersBtnText">我的訂單</span>
+          <span id="myOrdersCount" class="order-count-badge" style="display:none;">0</span>
+        </button>
+
         <a
           id="aboutTopLink"
-          class="about-top-link"
+          class="nav-pill-btn"
           href="https://ioventaiwan.wixsite.com/ioventaiwan"
           target="_blank"
           rel="noopener noreferrer"
@@ -813,12 +988,33 @@
     </div>
   </div>
 
+  <!-- My Orders (Browser History + Live Sync) Modal -->
+  <div class="modal-backdrop" id="myOrdersModal">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3 class="modal-title" id="myOrdersModalTitle"></h3>
+        <button type="button" class="close-btn" onclick="closeMyOrders()" aria-label="Close">×</button>
+      </div>
+
+      <p class="history-note" id="myOrdersDeviceNote"></p>
+
+      <div class="history-sync-bar">
+        <span id="myOrdersSyncStatus"></span>
+        <button type="button" class="text-link-btn" id="myOrdersRefreshBtn" onclick="syncMyOrders()"></button>
+      </div>
+
+      <div id="myOrdersError" class="error-msg"></div>
+      <div id="myOrdersList"></div>
+    </div>
+  </div>
+
   <script>
     // =========================================================================
     // 1. LIVE GOOGLE APPS SCRIPT & MAIN WIX WEBSITE LINKS
     // =========================================================================
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxpqeVuE0zp8rkIf_m6rJUB4xlnn9ToKYF-meRvl7KK_9QxudpKIh7YtdR_zGBl9sq5TQ/exec";
     const MAIN_SITE_URL = "https://ioventaiwan.wixsite.com/ioventaiwan";
+    const STORAGE_KEY = "ioven_preorder_history_v1";
 
     // =========================================================================
     // 2. BILINGUAL UI DICTIONARY (Traditional Chinese default + English)
@@ -826,6 +1022,7 @@
     const I18N = {
       zh: {
         pageTitleSuffix: "雙週麵包預訂",
+        myOrdersBtn: "我的訂單",
         aboutTopLink: "關於 i Oven ↗",
         footerTitle: "想認識更多 i Oven 的故事嗎？",
         footerDesc: "瀏覽我們的木柴石窯烘焙理念、歐式手工蛋糕、窯烤披薩與花蓮店面資訊。",
@@ -870,11 +1067,30 @@
         receiptLocation: "取貨地點",
         receiptItems: "預訂品項",
         receiptTotal: "現場應付現金",
-        receiptScreenshot: "建議截圖保存此畫面，取貨時告知姓名即可。",
-        newOrderBtn: "完成並返回首頁"
+        receiptScreenshot: "此訂單已自動儲存在本瀏覽器的「我的訂單」中；仍建議截圖保存，以免更換手機或瀏覽器時遺失。",
+        newOrderBtn: "完成並返回首頁",
+        myOrdersTitle: "我的訂單紀錄",
+        myOrdersDeviceNote: "訂單紀錄儲存在您目前使用的手機瀏覽器中，並與店家試算表即時同步。若更換裝置或瀏覽器將無法看到先前的紀錄。",
+        myOrdersEmpty: "目前在此瀏覽器中尚未有預訂紀錄。",
+        myOrdersSyncing: "正在與店家同步最新訂單狀態...",
+        myOrdersSynced: "已與店家即時同步",
+        myOrdersSyncErr: "目前無法同步最新狀態，以下顯示本機紀錄。",
+        myOrdersRefresh: "重新整理狀態",
+        statusBadgeActive: "已成立",
+        statusBadgeCancelled: "已取消",
+        statusBadgePickedUp: "已取貨",
+        orderPlacedAt: "下單時間",
+        cancelOrderBtn: "取消訂單",
+        confirmCancelBtn: "確定取消",
+        keepOrderBtn: "保留訂單",
+        cancellingBtn: "取消中...",
+        cancelLockedClosed: "本期已截止，如需取消請直接聯絡 i Oven",
+        cancelLockedPast: "歷史批次訂單無法於線上取消",
+        cancelFailed: "取消失敗，請稍後再試或直接聯絡 i Oven。"
       },
       en: {
         pageTitleSuffix: "Bi-Weekly Bread Preorder",
+        myOrdersBtn: "My Orders",
         aboutTopLink: "About i Oven ↗",
         footerTitle: "Want to learn more about i Oven?",
         footerDesc: "Explore our woodfire stone oven story, European cakes, Neapolitan pizzas, and Hualien shop details.",
@@ -919,12 +1135,29 @@
         receiptLocation: "Location",
         receiptItems: "Items",
         receiptTotal: "Cash Due at Pickup",
-        receiptScreenshot: "Please take a screenshot of this confirmation for your records.",
-        newOrderBtn: "Done & Return to Menu"
+        receiptScreenshot: "Saved automatically in \"My Orders\" on this browser. We still recommend taking a screenshot in case you switch devices or browsers.",
+        newOrderBtn: "Done & Return to Menu",
+        myOrdersTitle: "My Orders",
+        myOrdersDeviceNote: "Your order history is saved in this browser and synced live with i Oven. Orders placed on another device or browser will not appear here.",
+        myOrdersEmpty: "No preorders found on this browser yet.",
+        myOrdersSyncing: "Syncing live order status...",
+        myOrdersSynced: "Synced live with bakery",
+        myOrdersSyncErr: "Could not sync live status right now. Showing saved copy.",
+        myOrdersRefresh: "Refresh Status",
+        statusBadgeActive: "Active",
+        statusBadgeCancelled: "Cancelled",
+        statusBadgePickedUp: "Picked Up",
+        orderPlacedAt: "Placed",
+        cancelOrderBtn: "Cancel Order",
+        confirmCancelBtn: "Confirm Cancel",
+        keepOrderBtn: "Keep Order",
+        cancellingBtn: "Cancelling...",
+        cancelLockedClosed: "Cutoff passed — please contact i Oven directly to cancel",
+        cancelLockedPast: "Past bake orders cannot be cancelled online",
+        cancelFailed: "Could not cancel order. Please try again or contact i Oven."
       }
     };
 
-    // Fallback data shown only if APPS_SCRIPT_URL is empty
     const DEMO_DATA = {
       settings: {
         bakeryNameZh: "i Oven 麵包預訂",
@@ -955,6 +1188,13 @@
     let isLoading = true;
     let loadFailed = false;
 
+    // My Orders State
+    let savedOrders = [];
+    let isSyncingOrders = false;
+    let orderSyncError = false;
+    let confirmingCancelId = null;
+    let cancellingOrderId = null;
+
     function t(key) {
       return I18N[currentLang][key];
     }
@@ -967,6 +1207,46 @@
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
     }
+
+    /* ---------- Local Browser Memory (localStorage) ---------- */
+
+    function loadSavedOrders() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        savedOrders = Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        savedOrders = [];
+      }
+      updateMyOrdersBadge();
+    }
+
+    function persistSavedOrders() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(savedOrders.slice(0, 20)));
+      } catch (e) {
+        console.warn("Could not write to localStorage:", e);
+      }
+      updateMyOrdersBadge();
+    }
+
+    function addOrderToHistory(orderObj) {
+      savedOrders = [orderObj, ...savedOrders.filter((o) => o.orderId !== orderObj.orderId)].slice(0, 20);
+      persistSavedOrders();
+    }
+
+    function updateMyOrdersBadge() {
+      const badge = document.getElementById("myOrdersCount");
+      if (!badge) return;
+      if (savedOrders.length > 0) {
+        badge.style.display = "inline-flex";
+        badge.textContent = String(savedOrders.length);
+      } else {
+        badge.style.display = "none";
+      }
+    }
+
+    /* ---------- Store & Menu Logic ---------- */
 
     function formatPackSize(raw) {
       const text = String(raw || "").trim();
@@ -1062,7 +1342,9 @@
       document.getElementById("brandTitle").textContent = brandName;
       document.title = `${brandName}｜${t("pageTitleSuffix")}`;
 
-      // About i Oven links (top bar + footer card)
+      document.getElementById("myOrdersBtnText").textContent = t("myOrdersBtn");
+      updateMyOrdersBadge();
+
       const topLink = document.getElementById("aboutTopLink");
       topLink.textContent = t("aboutTopLink");
       topLink.href = MAIN_SITE_URL;
@@ -1073,7 +1355,6 @@
       footerBtn.textContent = t("footerBtn");
       footerBtn.href = MAIN_SITE_URL;
 
-      // Hero info labels
       document.getElementById("paymentTag").textContent = t("paymentTag");
       document.getElementById("lblPickupDate").textContent = t("pickupDate");
       document.getElementById("lblPickupTime").textContent = t("pickupTime");
@@ -1110,6 +1391,9 @@
       renderCheckoutLabels();
       if (lastReceipt && document.getElementById("receiptModal").classList.contains("show")) {
         renderReceiptModal();
+      }
+      if (document.getElementById("myOrdersModal").classList.contains("show")) {
+        renderMyOrdersModal();
       }
     }
 
@@ -1255,23 +1539,49 @@
       submitBtn.textContent = t("submitting");
 
       const payload = {
+        action: "createOrder",
         customerName,
         contact,
         notes,
         items: lines.map(({ item, qty }) => ({ id: item.id, qty }))
       };
 
+      const summaryZh = lines.map(({ item, qty }) => `${item.nameZh} x${qty}`).join(", ");
+      const summaryEn = lines.map(({ item, qty }) => `${item.nameEn || item.nameZh} x${qty}`).join(", ");
+
       if (!APPS_SCRIPT_URL.trim()) {
-        await new Promise((r) => setTimeout(r, 450));
+        await new Promise((r) => setTimeout(r, 400));
+        const nowTs = new Date().toISOString().replace("T", " ").slice(0, 19);
+        const demoId = "DEMO-" + (storeSettings.batchDate || "0000").replace(/-/g, "") + "-" + String(savedOrders.length + 1).padStart(3, "0");
         lastReceipt = {
-          orderId: "DEMO-" + (storeSettings.batchDate || "0000").replace(/-/g, "") + "-001",
+          orderId: demoId,
+          timestamp: nowTs,
           customerName,
+          contact,
           batchDate: storeSettings.batchDate,
           pickupTime: storeSettings.pickupTime,
           pickupLocation: storeSettings.pickupLocation,
           totalCash,
+          summaryZh,
+          summaryEn,
           lines
         };
+        addOrderToHistory({
+          orderId: demoId,
+          timestamp: nowTs,
+          customerName,
+          contact,
+          batchDate: storeSettings.batchDate,
+          pickupTime: storeSettings.pickupTime,
+          pickupLocation: storeSettings.pickupLocation,
+          totalCash,
+          summaryZh,
+          summaryEn,
+          notes,
+          status: "Active",
+          pickedUp: false,
+          canCancel: true
+        });
         submitBtn.disabled = false;
         submitBtn.textContent = t("submit");
         closeCheckout();
@@ -1293,13 +1603,35 @@
 
         lastReceipt = {
           orderId: data.orderId,
+          timestamp: data.timestamp || "",
           customerName,
+          contact,
           batchDate: data.batchDate || storeSettings.batchDate,
           pickupTime: data.pickupTime || storeSettings.pickupTime,
           pickupLocation: data.pickupLocation || storeSettings.pickupLocation,
           totalCash: data.totalCash,
+          summaryZh: data.summary || summaryZh,
+          summaryEn: summaryEn,
           lines
         };
+
+        // Save in browser memory for "My Orders"
+        addOrderToHistory({
+          orderId: lastReceipt.orderId,
+          timestamp: lastReceipt.timestamp,
+          customerName,
+          contact,
+          batchDate: lastReceipt.batchDate,
+          pickupTime: lastReceipt.pickupTime,
+          pickupLocation: lastReceipt.pickupLocation,
+          totalCash: lastReceipt.totalCash,
+          summaryZh: lastReceipt.summaryZh,
+          summaryEn: lastReceipt.summaryEn,
+          notes,
+          status: "Active",
+          pickedUp: false,
+          canCancel: true
+        });
 
         closeCheckout();
         showReceipt();
@@ -1350,6 +1682,254 @@
       loadStoreData();
     }
 
+    /* ---------- My Orders Modal & Live Sync ---------- */
+
+    function openMyOrders() {
+      confirmingCancelId = null;
+      document.getElementById("myOrdersError").style.display = "none";
+      document.getElementById("myOrdersModal").classList.add("show");
+      renderMyOrdersModal();
+      if (savedOrders.length > 0) {
+        syncMyOrders();
+      }
+    }
+
+    function closeMyOrders() {
+      confirmingCancelId = null;
+      document.getElementById("myOrdersModal").classList.remove("show");
+    }
+
+    async function syncMyOrders() {
+      if (!savedOrders.length) {
+        renderMyOrdersModal();
+        return;
+      }
+
+      isSyncingOrders = true;
+      orderSyncError = false;
+      document.getElementById("myOrdersError").style.display = "none";
+      renderMyOrdersModal();
+
+      // Demo Mode fallback
+      if (!APPS_SCRIPT_URL.trim()) {
+        await new Promise((r) => setTimeout(r, 250));
+        const openStore = isStoreOpen();
+        const curBatch = storeSettings ? storeSettings.batchDate : "";
+        savedOrders = savedOrders.map((o) => ({
+          ...o,
+          canCancel: openStore && o.batchDate === curBatch && String(o.status).toLowerCase() === "active" && !o.pickedUp
+        }));
+        persistSavedOrders();
+        isSyncingOrders = false;
+        renderMyOrdersModal();
+        return;
+      }
+
+      try {
+        const lookupPayload = {
+          action: "getOrders",
+          orders: savedOrders.map((o) => ({
+            orderId: o.orderId,
+            contact: o.contact,
+            timestamp: o.timestamp
+          }))
+        };
+
+        const res = await fetch(APPS_SCRIPT_URL.trim(), {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(lookupPayload)
+        });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error || "Sync failed");
+
+        const liveMap = {};
+        (data.orders || []).forEach((lo) => {
+          liveMap[lo.orderId] = lo;
+        });
+
+        savedOrders = savedOrders.map((local) => {
+          const live = liveMap[local.orderId];
+          if (!live) {
+            return { ...local, canCancel: false };
+          }
+          return {
+            ...local,
+            batchDate: live.batchDate || local.batchDate,
+            customerName: live.customerName || local.customerName,
+            summaryZh: live.summary || local.summaryZh,
+            totalCash: live.totalCash,
+            notes: live.notes,
+            status: live.status,
+            pickedUp: Boolean(live.pickedUp),
+            canCancel: Boolean(live.canCancel)
+          };
+        });
+
+        persistSavedOrders();
+      } catch (err) {
+        console.error(err);
+        orderSyncError = true;
+      } finally {
+        isSyncingOrders = false;
+        renderMyOrdersModal();
+      }
+    }
+
+    function promptCancelOrder(orderId) {
+      confirmingCancelId = orderId;
+      document.getElementById("myOrdersError").style.display = "none";
+      renderMyOrdersModal();
+    }
+
+    function abortCancelOrder() {
+      confirmingCancelId = null;
+      renderMyOrdersModal();
+    }
+
+    async function confirmCancelOrder(orderId) {
+      const target = savedOrders.find((o) => o.orderId === orderId);
+      if (!target) return;
+
+      const errBox = document.getElementById("myOrdersError");
+      errBox.style.display = "none";
+      cancellingOrderId = orderId;
+      renderMyOrdersModal();
+
+      // Demo Mode fallback
+      if (!APPS_SCRIPT_URL.trim()) {
+        await new Promise((r) => setTimeout(r, 300));
+        savedOrders = savedOrders.map((o) =>
+          o.orderId === orderId ? { ...o, status: "Cancelled", canCancel: false } : o
+        );
+        persistSavedOrders();
+        confirmingCancelId = null;
+        cancellingOrderId = null;
+        renderMyOrdersModal();
+        return;
+      }
+
+      try {
+        const res = await fetch(APPS_SCRIPT_URL.trim(), {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "cancelOrder",
+            orderId: target.orderId,
+            contact: target.contact,
+            timestamp: target.timestamp
+          })
+        });
+        const data = await res.json();
+        if (!data.success) {
+          throw new Error(data.error || t("cancelFailed"));
+        }
+
+        savedOrders = savedOrders.map((o) =>
+          o.orderId === orderId ? { ...o, status: "Cancelled", canCancel: false } : o
+        );
+        persistSavedOrders();
+        confirmingCancelId = null;
+      } catch (err) {
+        errBox.textContent = err.message || t("cancelFailed");
+        errBox.style.display = "block";
+      } finally {
+        cancellingOrderId = null;
+        renderMyOrdersModal();
+      }
+    }
+
+    function renderMyOrdersModal() {
+      document.getElementById("myOrdersModalTitle").textContent = t("myOrdersTitle");
+      document.getElementById("myOrdersDeviceNote").textContent = t("myOrdersDeviceNote");
+      document.getElementById("myOrdersRefreshBtn").textContent = t("myOrdersRefresh");
+      document.getElementById("myOrdersRefreshBtn").style.display = savedOrders.length ? "inline" : "none";
+
+      const syncLabel = document.getElementById("myOrdersSyncStatus");
+      if (!savedOrders.length) {
+        syncLabel.textContent = "";
+      } else if (isSyncingOrders) {
+        syncLabel.textContent = t("myOrdersSyncing");
+      } else if (orderSyncError) {
+        syncLabel.textContent = t("myOrdersSyncErr");
+      } else {
+        syncLabel.textContent = t("myOrdersSynced");
+      }
+
+      const listEl = document.getElementById("myOrdersList");
+      if (!savedOrders.length) {
+        listEl.innerHTML = `<div class="state-box" style="padding:26px 14px;">${escapeHtml(t("myOrdersEmpty"))}</div>`;
+        return;
+      }
+
+      const curBatch = storeSettings ? String(storeSettings.batchDate || "").trim() : "";
+      const openStore = isStoreOpen();
+
+      listEl.innerHTML = savedOrders.map((o) => {
+        const statusLower = String(o.status || "Active").toLowerCase();
+        const isCancelled = statusLower === "cancelled";
+        const isPickedUp = Boolean(o.pickedUp);
+
+        let badgeClass = "badge-active";
+        let badgeText = t("statusBadgeActive");
+        if (isCancelled) {
+          badgeClass = "badge-cancelled";
+          badgeText = t("statusBadgeCancelled");
+        } else if (isPickedUp) {
+          badgeClass = "badge-pickedup";
+          badgeText = t("statusBadgePickedUp");
+        }
+
+        const displayItems = currentLang === "zh"
+          ? (o.summaryZh || o.summaryEn || "")
+          : (o.summaryEn || o.summaryZh || "");
+
+        let actionHtml = "";
+        if (!isCancelled && !isPickedUp) {
+          if (cancellingOrderId === o.orderId) {
+            actionHtml = `<button type="button" class="danger-solid-btn" disabled>${escapeHtml(t("cancellingBtn"))}</button>`;
+          } else if (o.canCancel) {
+            if (confirmingCancelId === o.orderId) {
+              actionHtml = `
+                <div class="cancel-confirm-box">
+                  <button type="button" class="secondary-btn" style="padding:6px 12px;font-size:0.84rem;" onclick="abortCancelOrder()">${escapeHtml(t("keepOrderBtn"))}</button>
+                  <button type="button" class="danger-solid-btn" onclick="confirmCancelOrder('${escapeHtml(o.orderId)}')">${escapeHtml(t("confirmCancelBtn"))}</button>
+                </div>
+              `;
+            } else {
+              actionHtml = `<button type="button" class="danger-outline-btn" onclick="promptCancelOrder('${escapeHtml(o.orderId)}')">${escapeHtml(t("cancelOrderBtn"))}</button>`;
+            }
+          } else {
+            const lockedMsg = (!openStore && o.batchDate === curBatch)
+              ? t("cancelLockedClosed")
+              : t("cancelLockedPast");
+            actionHtml = `<span class="cancel-locked-note">${escapeHtml(lockedMsg)}</span>`;
+          }
+        }
+
+        return `
+          <div class="history-card ${isCancelled ? "is-cancelled" : ""}">
+            <div class="history-card-head">
+              <span class="history-id">${escapeHtml(o.orderId)}</span>
+              <span class="badge ${badgeClass}">${escapeHtml(badgeText)}</span>
+            </div>
+            <div class="history-meta"><strong>${escapeHtml(t("receiptName"))}：</strong>${escapeHtml(o.customerName)}</div>
+            <div class="history-meta"><strong>${escapeHtml(t("receiptPickup"))}：</strong>${escapeHtml(o.batchDate)}${o.pickupTime ? " " + escapeHtml(o.pickupTime) : ""}</div>
+            <div class="history-meta"><strong>${escapeHtml(t("receiptItems"))}：</strong>${escapeHtml(displayItems)}</div>
+            ${o.timestamp ? `<div class="history-meta" style="font-size:0.8rem;color:var(--muted);"><strong>${escapeHtml(t("orderPlacedAt"))}：</strong>${escapeHtml(o.timestamp)}</div>` : ""}
+            <div class="history-card-foot">
+              <span class="history-total">NT$ ${Number(o.totalCash || 0).toLocaleString()}</span>
+              <div>${actionHtml}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Initialize
+    loadSavedOrders();
     loadStoreData();
   </script>
 </body>
