@@ -837,9 +837,39 @@
       flex-wrap: wrap;
     }
 
+    .cancel-locked-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
     .cancel-locked-note {
       font-size: 0.8rem;
       color: var(--muted);
+    }
+
+    .cancel-line-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid #bfe3c8;
+      background: #f2fbf4;
+      color: #067a34;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .cancel-line-link:hover {
+      background: #06c755;
+      border-color: #06c755;
+      color: #fff;
     }
 
     .text-link-btn {
@@ -1106,8 +1136,9 @@
         confirmCancelBtn: "確定取消",
         keepOrderBtn: "保留訂單",
         cancellingBtn: "取消中...",
-        cancelLockedClosed: "本期已截止，如需取消請直接聯絡 i Oven",
-        cancelLockedPast: "歷史批次訂單無法於線上取消",
+        cancelLockedClosed: "本期已截止，如需修改或取消請聯絡",
+        cancelLockedPast: "歷史批次訂單無法於線上修改或取消",
+        contactLineBtn: "i Oven 官方 LINE ↗",
         cancelFailed: "取消失敗，請稍後再試或直接聯絡 i Oven。"
       },
       en: {
@@ -1175,8 +1206,9 @@
         confirmCancelBtn: "Confirm Cancel",
         keepOrderBtn: "Keep Order",
         cancellingBtn: "Cancelling...",
-        cancelLockedClosed: "Cutoff passed — please contact i Oven directly to cancel",
-        cancelLockedPast: "Past bake orders cannot be cancelled online",
+        cancelLockedClosed: "Cutoff passed — to edit or cancel, contact",
+        cancelLockedPast: "Past bake orders cannot be edited or cancelled online",
+        contactLineBtn: "i Oven LINE ↗",
         cancelFailed: "Could not cancel order. Please try again or contact i Oven."
       }
     };
@@ -1925,11 +1957,15 @@
             } else {
               actionHtml = `<button type="button" class="danger-outline-btn" onclick="promptCancelOrder('${escapeHtml(o.orderId)}')">${escapeHtml(t("cancelOrderBtn"))}</button>`;
             }
+          } else if (!openStore && o.batchDate === curBatch) {
+            actionHtml = `
+              <div class="cancel-locked-wrap">
+                <span class="cancel-locked-note">${escapeHtml(t("cancelLockedClosed"))}</span>
+                <a class="cancel-line-link" href="${escapeHtml(LINE_URL)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("contactLineBtn"))}</a>
+              </div>
+            `;
           } else {
-            const lockedMsg = (!openStore && o.batchDate === curBatch)
-              ? t("cancelLockedClosed")
-              : t("cancelLockedPast");
-            actionHtml = `<span class="cancel-locked-note">${escapeHtml(lockedMsg)}</span>`;
+            actionHtml = `<span class="cancel-locked-note">${escapeHtml(t("cancelLockedPast"))}</span>`;
           }
         }
 
