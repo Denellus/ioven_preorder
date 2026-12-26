@@ -124,6 +124,18 @@
       color: #fff;
     }
 
+    .fb-pill-btn {
+      border-color: #c2d7f6;
+      background: #f0f6ff;
+      color: #1858b8;
+    }
+
+    .fb-pill-btn:hover {
+      background: #1877f2;
+      border-color: #1877f2;
+      color: #fff;
+    }
+
     .order-count-badge {
       display: inline-flex;
       align-items: center;
@@ -1027,7 +1039,7 @@
 </head>
 <body>
 
-  <!-- Top Navigation with My Orders, Official LINE, About i Oven & Language Switcher -->
+  <!-- Top Navigation with My Orders, Official LINE, Official Facebook, About i Oven & Language Switcher -->
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
@@ -1048,6 +1060,14 @@
           target="_blank"
           rel="noopener noreferrer"
         >官方 LINE ↗</a>
+
+        <a
+          id="fbTopLink"
+          class="nav-pill-btn fb-pill-btn"
+          href="https://www.facebook.com/ioventaiwan"
+          target="_blank"
+          rel="noopener noreferrer"
+        >官方 Facebook ↗</a>
 
         <a
           id="aboutTopLink"
@@ -1234,10 +1254,11 @@
 
   <script>
     // =========================================================================
-    // 1. LIVE GOOGLE APPS SCRIPT, LINE & MAIN WIX WEBSITE LINKS
+    // 1. LIVE GOOGLE APPS SCRIPT, LINE, FACEBOOK & MAIN WIX WEBSITE LINKS
     // =========================================================================
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxpqeVuE0zp8rkIf_m6rJUB4xlnn9ToKYF-meRvl7KK_9QxudpKIh7YtdR_zGBl9sq5TQ/exec";
     const LINE_URL = "https://lin.ee/zIHFdKm";
+    const FB_URL = "https://www.facebook.com/ioventaiwan";
     const MAIN_SITE_URL = "https://ioventaiwan.wixsite.com/ioventaiwan";
     const STORAGE_KEY = "ioven_preorder_history_v1";
 
@@ -1249,6 +1270,7 @@
         pageTitleSuffix: "雙週麵包預訂",
         myOrdersBtn: "我的訂單",
         lineTopLink: "官方 LINE ↗",
+        fbTopLink: "官方 Facebook ↗",
         aboutTopLink: "關於 i Oven ↗",
         footerTitle: "想認識更多 i Oven 的故事嗎？",
         footerDesc: "瀏覽我們的木柴石窯烘焙理念、歐式手工蛋糕、窯烤披薩與花蓮店面資訊。",
@@ -1332,6 +1354,7 @@
         pageTitleSuffix: "Bi-Weekly Bread Preorder",
         myOrdersBtn: "My Orders",
         lineTopLink: "Official LINE ↗",
+        fbTopLink: "Official Facebook ↗",
         aboutTopLink: "About i Oven ↗",
         footerTitle: "Want to learn more about i Oven?",
         footerDesc: "Explore our woodfire stone oven story, European cakes, Neapolitan pizzas, and Hualien shop details.",
@@ -1655,6 +1678,10 @@
       const lineLink = document.getElementById("lineTopLink");
       lineLink.textContent = t("lineTopLink");
       lineLink.href = LINE_URL;
+
+      const fbLink = document.getElementById("fbTopLink");
+      fbLink.textContent = t("fbTopLink");
+      fbLink.href = FB_URL;
 
       const topLink = document.getElementById("aboutTopLink");
       topLink.textContent = t("aboutTopLink");
