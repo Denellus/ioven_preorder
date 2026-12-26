@@ -385,6 +385,11 @@
       color: var(--info-text);
     }
 
+    .badge-delivery {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+
     .item-desc {
       font-size: 0.88rem;
       color: var(--muted);
@@ -630,6 +635,42 @@
       cursor: not-allowed;
     }
 
+    /* Fulfillment Option Toggle */
+    .delivery-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .delivery-opt-btn {
+      border: 1.5px solid var(--border);
+      background: #fffdfa;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .delivery-opt-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+    }
+
+    .delivery-opt-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-dark);
+    }
+
+    .delivery-opt-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
     /* Modal */
     .modal-backdrop {
       position: fixed;
@@ -695,6 +736,11 @@
       gap: 10px;
       padding: 5px 0;
       font-size: 0.93rem;
+    }
+
+    .order-row.fee-row {
+      color: var(--accent-dark);
+      font-weight: 600;
     }
 
     .order-total-row {
@@ -870,6 +916,13 @@
       color: var(--text);
     }
 
+    .history-badges {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
     .history-meta {
       font-size: 0.87rem;
       color: var(--text);
@@ -967,7 +1020,7 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       background: #fffdfa;
-      max-height: 44vh;
+      max-height: 40vh;
       overflow-y: auto;
       margin-bottom: 14px;
     }
@@ -1164,6 +1217,19 @@
       <div id="checkoutError" class="error-msg"></div>
 
       <form id="orderForm" onsubmit="submitOrder(event)">
+        <div class="field" id="checkoutDeliveryField" style="display:none;">
+          <label id="lblDeliveryMethod"></label>
+          <div class="delivery-toggle">
+            <button type="button" class="delivery-opt-btn active" id="optPickup" onclick="setCheckoutDelivery('pickup')"></button>
+            <button type="button" class="delivery-opt-btn" id="optDelivery" onclick="setCheckoutDelivery('delivery')"></button>
+          </div>
+        </div>
+
+        <div class="field" id="checkoutAddressField" style="display:none;">
+          <label for="customerAddress" id="lblAddress"></label>
+          <input type="text" id="customerAddress" autocomplete="street-address" />
+        </div>
+
         <div class="field">
           <label for="customerName" id="lblName"></label>
           <input type="text" id="customerName" required autocomplete="name" />
@@ -1233,6 +1299,19 @@
       <div id="editOrderError" class="error-msg"></div>
       <div id="editItemsList" class="edit-items-list"></div>
 
+      <div class="field" id="editDeliveryField" style="display:none;">
+        <label id="lblEditDeliveryMethod"></label>
+        <div class="delivery-toggle">
+          <button type="button" class="delivery-opt-btn active" id="optEditPickup" onclick="setEditDelivery('pickup')"></button>
+          <button type="button" class="delivery-opt-btn" id="optEditDelivery" onclick="setEditDelivery('delivery')"></button>
+        </div>
+      </div>
+
+      <div class="field" id="editAddressField" style="display:none;">
+        <label for="editOrderAddress" id="lblEditAddress"></label>
+        <input type="text" id="editOrderAddress" autocomplete="street-address" />
+      </div>
+
       <div class="field">
         <label for="editOrderNotes" id="lblEditNotes"></label>
         <textarea id="editOrderNotes" rows="2"></textarea>
@@ -1278,13 +1357,14 @@
         demoNotice: "目前為示範模式（尚未填入 Google Apps Script 網址）。填入網址後將自動連線至您的 Google 試算表。",
         statusOpen: "開放預訂中",
         statusClosed: "本期預訂已關閉",
-        paymentTag: "💵 現場取貨・現金付款",
+        paymentTagPickupOnly: "💵 現場取貨・現金付款",
+        paymentTagWithDelivery: "💵 現場取貨 / 外送到府・現金付款",
         pickupDate: "取貨日期",
         pickupTime: "取貨時間",
         pickupLocation: "取貨地點",
         orderDeadline: "預訂截止時間",
         menuHeading: "本期可預訂品項",
-        menuSubnote: "請選擇數量，於取貨時現金結帳",
+        menuSubnote: "請選擇數量，現金結帳",
         loading: "正在載入最新菜單...",
         loadError: "無法載入菜單，請稍後再試。",
         retry: "重新載入",
@@ -1298,27 +1378,41 @@
         checkoutBtn: "查看訂單 / 預訂",
         closedBtn: "目前暫停預訂",
         modalTitle: "確認預訂資訊",
-        totalCashLabel: "取貨應付現金總計",
+        deliveryMethodLabel: "取貨 / 配送方式",
+        optPickupLabel: "現場取貨（免費）",
+        optDeliveryLabel: (fee) => `外送到府（+NT$ ${Number(fee).toLocaleString()}）`,
+        deliveryFeeRowLabel: "外送費",
+        addressLabel: "外送地址 *",
+        addressPlaceholder: "請輸入完整外送地址",
+        totalCashLabel: "應付現金總計",
         nameLabel: "您的姓名 *",
         namePlaceholder: "請輸入取貨人姓名",
         contactLabel: "聯絡電話或 LINE ID *",
         contactPlaceholder: "例如：0912-345-678 或 LINE ID",
         notesLabel: "備註（選填）",
         notesPlaceholder: "例如：預計 16:00 取貨、需要切片等",
-        cashReminder: "提醒：本網站不收線上款項，請於取貨當天現場以現金付款。",
+        cashReminderPickup: "提醒：本網站不收線上款項，請於取貨當天現場以現金付款。",
+        cashReminderDelivery: "提醒：本網站不收線上款項，請於送達時以現金付款。",
         cancel: "返回修改",
         submit: "確認送出預訂",
         submitting: "送出中...",
         errMissingInfo: "請完整填寫姓名與聯絡方式。",
+        errMissingAddress: "請填寫外送地址。",
         errNetwork: "送出失敗，請檢查網路連線後再試一次。",
         receiptTitle: "預訂成功！",
         receiptOrderNo: "訂單編號",
         receiptName: "訂購人",
+        receiptMethod: "配送方式",
+        receiptMethodPickup: "現場取貨",
+        receiptMethodDelivery: "外送到府",
         receiptPickup: "取貨時間",
+        receiptDateOnly: "出爐日期",
         receiptLocation: "取貨地點",
+        receiptAddress: "外送地址",
         receiptItems: "預訂品項",
+        receiptDeliveryFee: "外送費",
         receiptNotes: "備註",
-        receiptTotal: "現場應付現金",
+        receiptTotal: "應付現金總計",
         receiptScreenshot: "此訂單已自動儲存在本瀏覽器的「我的訂單」中；仍建議截圖保存，以免更換手機或瀏覽器時遺失。",
         newOrderBtn: "完成並返回首頁",
         myOrdersTitle: "我的訂單紀錄",
@@ -1331,6 +1425,7 @@
         statusBadgeActive: "已成立",
         statusBadgeCancelled: "已取消",
         statusBadgePickedUp: "已取貨",
+        badgeDelivery: "外送",
         orderPlacedAt: "下單時間",
         editOrderBtn: "修改訂單",
         cancelOrderBtn: "取消訂單",
@@ -1341,8 +1436,9 @@
         cancelLockedPast: "歷史批次訂單無法於線上修改或取消",
         contactLineBtn: "i Oven 官方 LINE ↗",
         cancelFailed: "取消失敗，請稍後再試或直接聯絡 i Oven。",
-        editModalTitle: "修改預訂品項",
+        editModalTitle: "修改預訂內容",
         editTotalLabel: "更新後應付現金總計",
+        editTotalWithDelivery: (fee) => `更新後應付現金（含外送 NT$ ${Number(fee).toLocaleString()}）`,
         editEmptyHint: "訂單至少需要保留 1 件商品；若要全部取消，請返回點選「取消訂單」。",
         editBackBtn: "返回我的訂單",
         editSaveBtn: "儲存修改",
@@ -1362,13 +1458,14 @@
         demoNotice: "Demo Mode active (APPS_SCRIPT_URL is empty). Paste your Web App URL in index.html to connect to your live Google Sheet.",
         statusOpen: "Preorders Open",
         statusClosed: "Preorders Closed",
-        paymentTag: "💵 Pickup Only · Cash at Pickup",
+        paymentTagPickupOnly: "💵 Pickup Only · Cash at Pickup",
+        paymentTagWithDelivery: "💵 Pickup or Delivery · Cash Payment",
         pickupDate: "Pickup Date",
         pickupTime: "Pickup Hours",
         pickupLocation: "Pickup Location",
         orderDeadline: "Order Cutoff",
         menuHeading: "Available This Bake",
-        menuSubnote: "Select quantities below · Pay cash on pickup",
+        menuSubnote: "Select quantities below · Pay in cash",
         loading: "Loading current menu...",
         loadError: "Could not load the menu. Please try again.",
         retry: "Retry",
@@ -1382,27 +1479,41 @@
         checkoutBtn: "Review & Preorder",
         closedBtn: "Preorders Closed",
         modalTitle: "Confirm Your Preorder",
-        totalCashLabel: "Total Cash Due at Pickup",
+        deliveryMethodLabel: "Pickup or Delivery",
+        optPickupLabel: "Store Pickup (Free)",
+        optDeliveryLabel: (fee) => `Address Delivery (+NT$ ${Number(fee).toLocaleString()})`,
+        deliveryFeeRowLabel: "Delivery Fee",
+        addressLabel: "Address *",
+        addressPlaceholder: "Enter your full delivery address",
+        totalCashLabel: "Total Cash Due",
         nameLabel: "Your Name *",
-        namePlaceholder: "Full name for pickup",
+        namePlaceholder: "Full name",
         contactLabel: "Phone Number or LINE ID *",
         contactPlaceholder: "e.g., 0912-345-678 or LINE ID",
         notesLabel: "Notes (Optional)",
         notesPlaceholder: "e.g., Estimated pickup time or special requests",
-        cashReminder: "Note: No online payment is collected. Please pay in cash when you pick up your order.",
+        cashReminderPickup: "Note: No online payment is collected. Please pay in cash when you pick up your order.",
+        cashReminderDelivery: "Note: No online payment is collected. Please pay in cash upon delivery.",
         cancel: "Back",
         submit: "Place Preorder",
         submitting: "Submitting...",
         errMissingInfo: "Please enter both your name and phone number or LINE ID.",
+        errMissingAddress: "Please enter your delivery address.",
         errNetwork: "Could not submit your order. Please check your connection and try again.",
         receiptTitle: "Preorder Confirmed!",
         receiptOrderNo: "Order ID",
         receiptName: "Customer",
+        receiptMethod: "Fulfillment",
+        receiptMethodPickup: "Store Pickup",
+        receiptMethodDelivery: "Address Delivery",
         receiptPickup: "Pickup Window",
+        receiptDateOnly: "Bake Date",
         receiptLocation: "Location",
+        receiptAddress: "Delivery Address",
         receiptItems: "Items",
+        receiptDeliveryFee: "Delivery Fee",
         receiptNotes: "Notes",
-        receiptTotal: "Cash Due at Pickup",
+        receiptTotal: "Total Cash Due",
         receiptScreenshot: "Saved automatically in 'My Orders' on this browser. We still recommend taking a screenshot in case you switch devices or browsers.",
         newOrderBtn: "Done & Return to Menu",
         myOrdersTitle: "My Orders",
@@ -1415,6 +1526,7 @@
         statusBadgeActive: "Active",
         statusBadgeCancelled: "Cancelled",
         statusBadgePickedUp: "Picked Up",
+        badgeDelivery: "Delivery",
         orderPlacedAt: "Placed",
         editOrderBtn: "Edit Order",
         cancelOrderBtn: "Cancel Order",
@@ -1426,7 +1538,8 @@
         contactLineBtn: "i Oven LINE ↗",
         cancelFailed: "Could not cancel order. Please try again or contact i Oven.",
         editModalTitle: "Edit Your Order",
-        editTotalLabel: "Updated Cash Due at Pickup",
+        editTotalLabel: "Updated Cash Due",
+        editTotalWithDelivery: (fee) => `Updated Cash Due (incl. NT$ ${Number(fee).toLocaleString()} delivery)`,
         editEmptyHint: "Keep at least 1 item in your order. To remove everything, go back and use Cancel Order.",
         editBackBtn: "Back to My Orders",
         editSaveBtn: "Save Changes",
@@ -1445,7 +1558,9 @@
         pickupTime: "14:00 - 18:00",
         pickupLocation: "花蓮市林森路315巷45號 (Cash on Pickup)",
         orderDeadline: "2026-12-24 20:00",
-        announcement: "每兩週出爐一次！請於截止前預訂，取貨當日現場現金付款。"
+        announcement: "每兩週出爐一次！請於截止前預訂，現金付款。",
+        deliveryStatus: "Open",
+        deliveryFee: 150
       },
       menu: [
         { id: "B01", nameZh: "原味巧巴達", nameEn: "Ciabatta", price: 170, packSize: "", status: "Open", manualStatus: "Open", description: "", photoUrl: "", maxQty: 15, soldQty: 12, remainingQty: 3 },
@@ -1460,6 +1575,7 @@
     let storeSettings = null;
     let menuItems = [];
     let cart = {};
+    let checkoutDeliveryMethod = "pickup";
     let lastReceipt = null;
     let isLoading = true;
     let loadFailed = false;
@@ -1473,9 +1589,11 @@
     let myOrdersClosedError = false;
 
     let editingOrderId = null;
-    let editCatalog = [];     // Combined menu + original order items
-    let editQtyMap = {};      // Current edited qty by item id
-    let editOrigQtyMap = {};  // Original qty by item id
+    let editCatalog = [];
+    let editQtyMap = {};
+    let editOrigQtyMap = {};
+    let editDeliveryMethod = "pickup";
+    let editOriginallyDelivery = false;
     let isSavingEdit = false;
     let editClosedError = false;
 
@@ -1494,6 +1612,20 @@
 
     function normBatch(val) {
       return String(val || "").trim().slice(0, 10);
+    }
+
+    function isStoreOpen() {
+      return storeSettings && String(storeSettings.storeStatus).toLowerCase() === "open";
+    }
+
+    function isDeliveryOpen() {
+      return storeSettings && String(storeSettings.deliveryStatus || "Closed").toLowerCase() === "open";
+    }
+
+    function getDeliveryFee() {
+      if (!storeSettings) return 150;
+      const fee = Number(storeSettings.deliveryFee);
+      return (!isNaN(fee) && fee >= 0) ? fee : 150;
     }
 
     function hasStockCap(item) {
@@ -1583,10 +1715,6 @@
         return currentLang === "zh" ? match[2].trim() : match[1].trim();
       }
       return text;
-    }
-
-    function isStoreOpen() {
-      return storeSettings && String(storeSettings.storeStatus).toLowerCase() === "open";
     }
 
     function setLanguage(lang) {
@@ -1693,7 +1821,9 @@
       footerBtn.textContent = t("footerBtn");
       footerBtn.href = MAIN_SITE_URL;
 
-      document.getElementById("paymentTag").textContent = t("paymentTag");
+      document.getElementById("paymentTag").textContent = isDeliveryOpen()
+        ? t("paymentTagWithDelivery")
+        : t("paymentTagPickupOnly");
       document.getElementById("lblPickupDate").textContent = t("pickupDate");
       document.getElementById("lblPickupTime").textContent = t("pickupTime");
       document.getElementById("lblPickupLoc").textContent = t("pickupLocation");
@@ -1820,15 +1950,46 @@
       btn.disabled = !openStore || totalQty === 0;
     }
 
+    function setCheckoutDelivery(method) {
+      if (method === "delivery" && !isDeliveryOpen()) return;
+      checkoutDeliveryMethod = method === "delivery" ? "delivery" : "pickup";
+      renderCheckoutLabels();
+    }
+
     function renderCheckoutLabels() {
+      const deliveryOpen = isDeliveryOpen();
+      if (!deliveryOpen) {
+        checkoutDeliveryMethod = "pickup";
+      }
+      const isDelivery = deliveryOpen && checkoutDeliveryMethod === "delivery";
+      const fee = getDeliveryFee();
+
       document.getElementById("modalCheckoutTitle").textContent = t("modalTitle");
+
+      const deliveryField = document.getElementById("checkoutDeliveryField");
+      deliveryField.style.display = deliveryOpen ? "block" : "none";
+      document.getElementById("lblDeliveryMethod").textContent = t("deliveryMethodLabel");
+      document.getElementById("optPickup").textContent = t("optPickupLabel");
+      document.getElementById("optDelivery").textContent = t("optDeliveryLabel")(fee);
+      document.getElementById("optPickup").classList.toggle("active", !isDelivery);
+      document.getElementById("optDelivery").classList.toggle("active", isDelivery);
+
+      const addressField = document.getElementById("checkoutAddressField");
+      const addressInput = document.getElementById("customerAddress");
+      addressField.style.display = isDelivery ? "block" : "none";
+      addressInput.required = isDelivery;
+      document.getElementById("lblAddress").textContent = t("addressLabel");
+      addressInput.placeholder = t("addressPlaceholder");
+
       document.getElementById("lblName").textContent = t("nameLabel");
       document.getElementById("customerName").placeholder = t("namePlaceholder");
       document.getElementById("lblContact").textContent = t("contactLabel");
       document.getElementById("customerContact").placeholder = t("contactPlaceholder");
       document.getElementById("lblNotes").textContent = t("notesLabel");
       document.getElementById("customerNotes").placeholder = t("notesPlaceholder");
-      document.getElementById("cashReminder").textContent = t("cashReminder");
+      document.getElementById("cashReminder").textContent = isDelivery
+        ? t("cashReminderDelivery")
+        : t("cashReminderPickup");
       document.getElementById("btnCancelModal").textContent = t("cancel");
       const submitBtn = document.getElementById("btnSubmitOrder");
       if (!submitBtn.disabled) submitBtn.textContent = t("submit");
@@ -1840,8 +2001,12 @@
 
     function renderCheckoutSummary() {
       const { lines, totalCash } = getCartTotals();
+      const isDelivery = isDeliveryOpen() && checkoutDeliveryMethod === "delivery";
+      const fee = isDelivery ? getDeliveryFee() : 0;
+      const grandTotal = totalCash + fee;
+
       const listEl = document.getElementById("checkoutItemsList");
-      listEl.innerHTML = lines.map(({ item, qty, lineTotal }) => {
+      const itemsHtml = lines.map(({ item, qty, lineTotal }) => {
         const name = currentLang === "zh" ? item.nameZh : (item.nameEn || item.nameZh);
         return `
           <div class="order-row">
@@ -1849,10 +2014,21 @@
             <span>NT$ ${lineTotal.toLocaleString()}</span>
           </div>
         `;
-      }).join("") + `
+      }).join("");
+
+      const feeHtml = isDelivery
+        ? `
+          <div class="order-row fee-row">
+            <span>${escapeHtml(t("deliveryFeeRowLabel"))}</span>
+            <span>NT$ ${fee.toLocaleString()}</span>
+          </div>
+        `
+        : "";
+
+      listEl.innerHTML = itemsHtml + feeHtml + `
         <div class="order-total-row">
           <span>${escapeHtml(t("totalCashLabel"))}</span>
-          <span>NT$ ${totalCash.toLocaleString()}</span>
+          <span>NT$ ${grandTotal.toLocaleString()}</span>
         </div>
       `;
     }
@@ -1860,6 +2036,7 @@
     function openCheckout() {
       const { totalQty } = getCartTotals();
       if (totalQty === 0 || !isStoreOpen()) return;
+      checkoutDeliveryMethod = "pickup";
       document.getElementById("checkoutError").style.display = "none";
       renderCheckoutLabels();
       renderCheckoutSummary();
@@ -1878,13 +2055,24 @@
       const customerName = document.getElementById("customerName").value.trim();
       const contact = document.getElementById("customerContact").value.trim();
       const notes = document.getElementById("customerNotes").value.trim();
-      const { lines, totalCash } = getCartTotals();
+      const isDelivery = isDeliveryOpen() && checkoutDeliveryMethod === "delivery";
+      const deliveryAddress = isDelivery ? document.getElementById("customerAddress").value.trim() : "";
+      const { lines, totalCash: itemsSubtotal } = getCartTotals();
 
       if (!customerName || !contact) {
         errBox.textContent = t("errMissingInfo");
         errBox.style.display = "block";
         return;
       }
+
+      if (isDelivery && !deliveryAddress) {
+        errBox.textContent = t("errMissingAddress");
+        errBox.style.display = "block";
+        return;
+      }
+
+      const appliedFee = isDelivery ? getDeliveryFee() : 0;
+      const grandTotal = itemsSubtotal + appliedFee;
 
       const submitBtn = document.getElementById("btnSubmitOrder");
       submitBtn.disabled = true;
@@ -1895,6 +2083,8 @@
         customerName,
         contact,
         notes,
+        deliveryMethod: isDelivery ? "delivery" : "pickup",
+        deliveryAddress: deliveryAddress,
         items: lines.map(({ item, qty }) => ({ id: item.id, qty }))
       };
 
@@ -1928,7 +2118,10 @@
           batchDate: storeSettings.batchDate,
           pickupTime: storeSettings.pickupTime,
           pickupLocation: storeSettings.pickupLocation,
-          totalCash,
+          deliveryMethod: isDelivery ? "delivery" : "pickup",
+          deliveryAddress: deliveryAddress,
+          deliveryFee: appliedFee,
+          totalCash: grandTotal,
           summaryZh,
           summaryEn,
           items: localItems,
@@ -1942,7 +2135,10 @@
           batchDate: storeSettings.batchDate,
           pickupTime: storeSettings.pickupTime,
           pickupLocation: storeSettings.pickupLocation,
-          totalCash,
+          deliveryMethod: isDelivery ? "delivery" : "pickup",
+          deliveryAddress: deliveryAddress,
+          deliveryFee: appliedFee,
+          totalCash: grandTotal,
           summaryZh,
           summaryEn,
           items: localItems,
@@ -1968,7 +2164,7 @@
         });
         const data = await res.json();
         if (!data.success) {
-          if (data.code === "ITEM_SOLD_OUT" || data.code === "INSUFFICIENT_STOCK" || data.code === "STORE_CLOSED") {
+          if (data.code === "ITEM_SOLD_OUT" || data.code === "INSUFFICIENT_STOCK" || data.code === "STORE_CLOSED" || data.code === "DELIVERY_CLOSED") {
             loadStoreData();
           }
           throw new Error(data.error || t("errNetwork"));
@@ -1982,6 +2178,9 @@
           batchDate: data.batchDate || storeSettings.batchDate,
           pickupTime: data.pickupTime || storeSettings.pickupTime,
           pickupLocation: data.pickupLocation || storeSettings.pickupLocation,
+          deliveryMethod: data.deliveryMethod || (isDelivery ? "delivery" : "pickup"),
+          deliveryAddress: data.deliveryAddress !== undefined ? data.deliveryAddress : deliveryAddress,
+          deliveryFee: data.deliveryFee !== undefined ? Number(data.deliveryFee) : appliedFee,
           totalCash: data.totalCash,
           summaryZh: data.summary || summaryZh,
           summaryEn: data.summaryEn || summaryEn,
@@ -1997,6 +2196,9 @@
           batchDate: lastReceipt.batchDate,
           pickupTime: lastReceipt.pickupTime,
           pickupLocation: lastReceipt.pickupLocation,
+          deliveryMethod: lastReceipt.deliveryMethod,
+          deliveryAddress: lastReceipt.deliveryAddress,
+          deliveryFee: lastReceipt.deliveryFee,
           totalCash: lastReceipt.totalCash,
           summaryZh: lastReceipt.summaryZh,
           summaryEn: lastReceipt.summaryEn,
@@ -2035,11 +2237,29 @@
         return `${name} × ${qty}`;
       }).join("、");
 
+      const isDelivery = lastReceipt.deliveryMethod === "delivery" || Boolean(lastReceipt.deliveryAddress);
+
+      const fulfillmentHtml = isDelivery
+        ? `
+          <p><strong>${escapeHtml(t("receiptMethod"))}：</strong>${escapeHtml(t("receiptMethodDelivery"))}</p>
+          <p><strong>${escapeHtml(t("receiptDateOnly"))}：</strong>${escapeHtml(lastReceipt.batchDate)}</p>
+          <p><strong>${escapeHtml(t("receiptAddress"))}：</strong>${escapeHtml(lastReceipt.deliveryAddress)}</p>
+        `
+        : `
+          <p><strong>${escapeHtml(t("receiptMethod"))}：</strong>${escapeHtml(t("receiptMethodPickup"))}</p>
+          <p><strong>${escapeHtml(t("receiptPickup"))}：</strong>${escapeHtml(lastReceipt.batchDate)} ${escapeHtml(lastReceipt.pickupTime)}</p>
+          <p><strong>${escapeHtml(t("receiptLocation"))}：</strong>${escapeHtml(lastReceipt.pickupLocation)}</p>
+        `;
+
+      const feeHtml = (isDelivery && Number(lastReceipt.deliveryFee) > 0)
+        ? `<p><strong>${escapeHtml(t("receiptDeliveryFee"))}：</strong>NT$ ${Number(lastReceipt.deliveryFee).toLocaleString()}</p>`
+        : "";
+
       document.getElementById("receiptDetails").innerHTML = `
         <p><strong>${escapeHtml(t("receiptName"))}：</strong>${escapeHtml(lastReceipt.customerName)}</p>
-        <p><strong>${escapeHtml(t("receiptPickup"))}：</strong>${escapeHtml(lastReceipt.batchDate)} ${escapeHtml(lastReceipt.pickupTime)}</p>
-        <p><strong>${escapeHtml(t("receiptLocation"))}：</strong>${escapeHtml(lastReceipt.pickupLocation)}</p>
+        ${fulfillmentHtml}
         <p><strong>${escapeHtml(t("receiptItems"))}：</strong>${escapeHtml(itemSummary)}</p>
+        ${feeHtml}
         <p><strong>${escapeHtml(t("receiptTotal"))}：</strong>NT$ ${Number(lastReceipt.totalCash).toLocaleString()}</p>
       `;
 
@@ -2050,6 +2270,7 @@
     function finishOrder() {
       document.getElementById("receiptModal").classList.remove("show");
       cart = {};
+      checkoutDeliveryMethod = "pickup";
       lastReceipt = null;
       document.getElementById("orderForm").reset();
       renderMenu();
@@ -2134,6 +2355,12 @@
           if (typeof data.storeOpen === "boolean") {
             storeSettings.storeStatus = data.storeOpen ? "Open" : "Closed";
           }
+          if (typeof data.deliveryOpen === "boolean") {
+            storeSettings.deliveryStatus = data.deliveryOpen ? "Open" : "Closed";
+          }
+          if (data.deliveryFee !== undefined && !isNaN(Number(data.deliveryFee))) {
+            storeSettings.deliveryFee = Number(data.deliveryFee);
+          }
           if (data.currentBatchDate) {
             storeSettings.batchDate = String(data.currentBatchDate).trim();
           }
@@ -2154,6 +2381,7 @@
             return { ...local, canCancel: false, canEdit: false };
           }
           const canMod = Boolean(live.canEdit !== undefined ? live.canEdit : live.canCancel);
+          const liveAddr = live.deliveryAddress !== undefined ? String(live.deliveryAddress || "").trim() : (local.deliveryAddress || "");
           return {
             ...local,
             batchDate: live.batchDate || local.batchDate,
@@ -2162,6 +2390,9 @@
             summaryEn: live.summaryEn || local.summaryEn,
             items: Array.isArray(live.items) && live.items.length ? live.items : (local.items || []),
             totalCash: live.totalCash,
+            deliveryMethod: live.deliveryMethod || (liveAddr ? "delivery" : "pickup"),
+            deliveryAddress: liveAddr,
+            deliveryFee: live.deliveryFee !== undefined ? Number(live.deliveryFee) : (local.deliveryFee || 0),
             notes: live.notes,
             status: live.status,
             pickedUp: Boolean(live.pickedUp),
@@ -2244,7 +2475,6 @@
         );
         persistSavedOrders();
         confirmingCancelId = null;
-        // Refresh main menu stock immediately so freed loaves appear available
         loadStoreData();
       } catch (err) {
         errBox.textContent = err.message || t("cancelFailed");
@@ -2300,6 +2530,7 @@
         const isCurrentBatch = !curBatch || orderBatch === curBatch;
         const flagAllows = Boolean(o.canEdit !== undefined ? o.canEdit : o.canCancel);
         const canModify = openStore && isCurrentBatch && !isCancelled && !isPickedUp && flagAllows;
+        const isDelivery = o.deliveryMethod === "delivery" || Boolean(o.deliveryAddress);
 
         let badgeClass = "badge-active";
         let badgeText = t("statusBadgeActive");
@@ -2342,14 +2573,22 @@
           }
         }
 
+        const dateLineHtml = isDelivery
+          ? `<div class="history-meta"><strong>${escapeHtml(t("receiptDateOnly"))}：</strong>${escapeHtml(o.batchDate)}</div>
+             <div class="history-meta"><strong>${escapeHtml(t("receiptAddress"))}：</strong>${escapeHtml(o.deliveryAddress)}</div>`
+          : `<div class="history-meta"><strong>${escapeHtml(t("receiptPickup"))}：</strong>${escapeHtml(o.batchDate)}${o.pickupTime ? " " + escapeHtml(o.pickupTime) : ""}</div>`;
+
         return `
           <div class="history-card ${isCancelled ? "is-cancelled" : ""}">
             <div class="history-card-head">
               <span class="history-id">${escapeHtml(o.orderId)}</span>
-              <span class="badge ${badgeClass}">${escapeHtml(badgeText)}</span>
+              <span class="history-badges">
+                ${isDelivery ? `<span class="badge badge-delivery">${escapeHtml(t("badgeDelivery"))}</span>` : ""}
+                <span class="badge ${badgeClass}">${escapeHtml(badgeText)}</span>
+              </span>
             </div>
             <div class="history-meta"><strong>${escapeHtml(t("receiptName"))}：</strong>${escapeHtml(o.customerName)}</div>
-            <div class="history-meta"><strong>${escapeHtml(t("receiptPickup"))}：</strong>${escapeHtml(o.batchDate)}${o.pickupTime ? " " + escapeHtml(o.pickupTime) : ""}</div>
+            ${dateLineHtml}
             <div class="history-meta"><strong>${escapeHtml(t("receiptItems"))}：</strong>${escapeHtml(displayItems)}</div>
             ${o.notes ? `<div class="history-meta"><strong>${escapeHtml(t("receiptNotes"))}：</strong>${escapeHtml(o.notes)}</div>` : ""}
             ${o.timestamp ? `<div class="history-meta" style="font-size:0.8rem;color:var(--muted);"><strong>${escapeHtml(t("orderPlacedAt"))}：</strong>${escapeHtml(o.timestamp)}</div>` : ""}
@@ -2374,6 +2613,14 @@
       return Infinity;
     }
 
+    function setEditDelivery(method) {
+      if (isSavingEdit || editClosedError || !isStoreOpen()) return;
+      if (method === "delivery" && !isDeliveryOpen() && !editOriginallyDelivery) return;
+      editDeliveryMethod = method === "delivery" ? "delivery" : "pickup";
+      document.getElementById("editOrderError").style.display = "none";
+      renderEditOrderModal();
+    }
+
     function openEditOrder(orderId) {
       const target = savedOrders.find((o) => o.orderId === orderId);
       if (!target || !isStoreOpen()) return;
@@ -2384,6 +2631,9 @@
       isSavingEdit = false;
       editClosedError = false;
 
+      editOriginallyDelivery = target.deliveryMethod === "delivery" || Boolean(target.deliveryAddress);
+      editDeliveryMethod = editOriginallyDelivery ? "delivery" : "pickup";
+
       const existingItems = Array.isArray(target.items) ? target.items : [];
       existingItems.forEach((it) => {
         const qty = Number(it.qty) || 0;
@@ -2393,7 +2643,6 @@
         }
       });
 
-      // Combine live menu items + any original items now hidden
       const seen = {};
       editCatalog = [];
       menuItems.forEach((m) => {
@@ -2433,6 +2682,7 @@
         return bIn - aIn;
       });
 
+      document.getElementById("editOrderAddress").value = target.deliveryAddress || "";
       document.getElementById("editOrderNotes").value = target.notes || "";
       document.getElementById("editOrderError").style.display = "none";
 
@@ -2472,30 +2722,54 @@
 
     function getEditTotals() {
       let totalQty = 0;
-      let totalCash = 0;
+      let itemsSubtotal = 0;
       const lines = [];
       editCatalog.forEach((item) => {
         const qty = editQtyMap[item.id] || 0;
         if (qty > 0) {
           const lineTotal = item.price * qty;
           totalQty += qty;
-          totalCash += lineTotal;
+          itemsSubtotal += lineTotal;
           lines.push({ item, qty, lineTotal });
         }
       });
-      return { totalQty, totalCash, lines };
+      const deliveryAllowed = isDeliveryOpen() || editOriginallyDelivery;
+      const isDelivery = deliveryAllowed && editDeliveryMethod === "delivery";
+      const deliveryFee = isDelivery ? getDeliveryFee() : 0;
+      return { totalQty, itemsSubtotal, deliveryFee, totalCash: itemsSubtotal + deliveryFee, isDelivery, lines };
     }
 
     function renderEditOrderModal() {
       if (!editingOrderId) return;
+      const storeClosedNow = editClosedError || !isStoreOpen();
+      const showDeliveryChoice = isDeliveryOpen() || editOriginallyDelivery;
+      const fee = getDeliveryFee();
+
       document.getElementById("editOrderTitle").textContent = t("editModalTitle");
       document.getElementById("editOrderIdBadge").textContent = `${t("receiptOrderNo")}: ${editingOrderId}`;
       document.getElementById("lblEditNotes").textContent = t("notesLabel");
       document.getElementById("editOrderNotes").placeholder = t("notesPlaceholder");
-      document.getElementById("editTotalLabel").textContent = t("editTotalLabel");
       document.getElementById("btnBackEditOrder").textContent = t("editBackBtn");
 
-      const storeClosedNow = editClosedError || !isStoreOpen();
+      const editDeliveryField = document.getElementById("editDeliveryField");
+      const editAddressField = document.getElementById("editAddressField");
+      const editAddressInput = document.getElementById("editOrderAddress");
+
+      const isDelivery = showDeliveryChoice && editDeliveryMethod === "delivery";
+      editDeliveryField.style.display = showDeliveryChoice ? "block" : "none";
+      document.getElementById("lblEditDeliveryMethod").textContent = t("deliveryMethodLabel");
+      document.getElementById("optEditPickup").textContent = t("optPickupLabel");
+      document.getElementById("optEditDelivery").textContent = t("optDeliveryLabel")(fee);
+      document.getElementById("optEditPickup").classList.toggle("active", !isDelivery);
+      document.getElementById("optEditDelivery").classList.toggle("active", isDelivery);
+      document.getElementById("optEditPickup").disabled = isSavingEdit || storeClosedNow;
+      document.getElementById("optEditDelivery").disabled = isSavingEdit || storeClosedNow;
+
+      editAddressField.style.display = isDelivery ? "block" : "none";
+      document.getElementById("lblEditAddress").textContent = t("addressLabel");
+      editAddressInput.placeholder = t("addressPlaceholder");
+      editAddressInput.disabled = isSavingEdit || storeClosedNow;
+
       const errBox = document.getElementById("editOrderError");
       if (storeClosedNow) {
         errBox.innerHTML = renderClosedLineHtml();
@@ -2509,7 +2783,6 @@
         const maxAllowed = getMaxAllowedForEdit(item);
         const isDecreaseOnly = maxAllowed <= origQty;
 
-        // Hide unavailable / capped-out breads that were never part of this customer's order
         if (maxAllowed === 0 && origQty === 0) return "";
 
         const name = currentLang === "zh" ? item.nameZh : (item.nameEn || item.nameZh);
@@ -2546,7 +2819,10 @@
         `;
       }).join("");
 
-      const { totalQty, totalCash } = getEditTotals();
+      const { totalQty, totalCash, deliveryFee } = getEditTotals();
+      document.getElementById("editTotalLabel").textContent = (isDelivery && deliveryFee > 0)
+        ? t("editTotalWithDelivery")(deliveryFee)
+        : t("editTotalLabel");
       document.getElementById("editTotalValue").textContent = `NT$ ${totalCash.toLocaleString()}`;
 
       const emptyHint = document.getElementById("editEmptyHint");
@@ -2564,13 +2840,21 @@
       const target = savedOrders.find((o) => o.orderId === editingOrderId);
       if (!target || isSavingEdit) return;
 
-      const { totalQty, totalCash, lines } = getEditTotals();
+      const { totalQty, totalCash, deliveryFee, isDelivery, lines } = getEditTotals();
       if (totalQty === 0) return;
 
-      const newNotes = document.getElementById("editOrderNotes").value.trim();
       const errBox = document.getElementById("editOrderError");
       errBox.style.display = "none";
       editClosedError = false;
+
+      const newAddress = isDelivery ? document.getElementById("editOrderAddress").value.trim() : "";
+      if (isDelivery && !newAddress) {
+        errBox.textContent = t("errMissingAddress");
+        errBox.style.display = "block";
+        return;
+      }
+
+      const newNotes = document.getElementById("editOrderNotes").value.trim();
 
       isSavingEdit = true;
       renderEditOrderModal();
@@ -2597,7 +2881,17 @@
         }
         savedOrders = savedOrders.map((o) =>
           o.orderId === target.orderId
-            ? { ...o, items: updatedItemsLocal, summaryZh, summaryEn, totalCash, notes: newNotes }
+            ? {
+                ...o,
+                items: updatedItemsLocal,
+                summaryZh,
+                summaryEn,
+                deliveryMethod: isDelivery ? "delivery" : "pickup",
+                deliveryAddress: newAddress,
+                deliveryFee,
+                totalCash,
+                notes: newNotes
+              }
             : o
         );
         persistSavedOrders();
@@ -2619,6 +2913,8 @@
             contact: target.contact,
             timestamp: target.timestamp,
             notes: newNotes,
+            deliveryMethod: isDelivery ? "delivery" : "pickup",
+            deliveryAddress: newAddress,
             items: lines.map(({ item, qty }) => ({ id: item.id, qty }))
           })
         });
@@ -2631,7 +2927,7 @@
             renderAll();
             return;
           }
-          if (data.code === "ITEM_SOLD_OUT" || data.code === "INSUFFICIENT_STOCK") {
+          if (data.code === "ITEM_SOLD_OUT" || data.code === "INSUFFICIENT_STOCK" || data.code === "DELIVERY_CLOSED") {
             loadStoreData();
           }
           throw new Error(data.error || t("editFailed"));
@@ -2644,6 +2940,9 @@
                 items: Array.isArray(data.items) ? data.items : updatedItemsLocal,
                 summaryZh: data.summary || summaryZh,
                 summaryEn: data.summaryEn || summaryEn,
+                deliveryMethod: data.deliveryMethod || (isDelivery ? "delivery" : "pickup"),
+                deliveryAddress: data.deliveryAddress !== undefined ? data.deliveryAddress : newAddress,
+                deliveryFee: data.deliveryFee !== undefined ? Number(data.deliveryFee) : deliveryFee,
                 totalCash: Number(data.totalCash) || totalCash,
                 notes: data.notes !== undefined ? data.notes : newNotes,
                 canCancel: Boolean(data.canCancel),
