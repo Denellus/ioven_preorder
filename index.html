@@ -549,6 +549,29 @@
       cursor: pointer;
     }
 
+    .edit-outline-btn {
+      background: #fffdfa;
+      color: var(--accent-dark);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 14px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .edit-outline-btn:hover:not(:disabled) {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .edit-outline-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
     .danger-outline-btn {
       background: #fff;
       color: var(--danger-text);
@@ -602,7 +625,7 @@
     .modal {
       background: var(--surface);
       width: 100%;
-      max-width: 520px;
+      max-width: 540px;
       max-height: 90vh;
       overflow-y: auto;
       border-radius: 16px;
@@ -694,6 +717,17 @@
       padding: 10px 12px;
       border-radius: 10px;
       font-size: 0.88rem;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .success-msg {
+      background: var(--success-bg);
+      color: var(--success-text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
       margin-bottom: 12px;
       display: none;
     }
@@ -830,7 +864,7 @@
       color: var(--accent-dark);
     }
 
-    .cancel-confirm-box {
+    .card-action-group {
       display: flex;
       align-items: center;
       gap: 8px;
@@ -881,6 +915,91 @@
       font-family: inherit;
       cursor: pointer;
       text-decoration: underline;
+    }
+
+    /* Edit Order Modal Items */
+    .edit-order-meta {
+      display: inline-block;
+      background: var(--surface-soft);
+      color: var(--accent-dark);
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 4px 11px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .edit-items-list {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fffdfa;
+      max-height: 44vh;
+      overflow-y: auto;
+      margin-bottom: 14px;
+    }
+
+    .edit-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .edit-item-row:last-child {
+      border-bottom: none;
+    }
+
+    .edit-item-row.in-edit-cart {
+      background: #fff8f3;
+    }
+
+    .edit-item-row.is-soldout {
+      opacity: 0.72;
+    }
+
+    .edit-item-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .edit-item-name {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .edit-item-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .edit-total-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-soft);
+      border-radius: 11px;
+      padding: 11px 14px;
+      margin-bottom: 12px;
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    .edit-empty-hint {
+      font-size: 0.83rem;
+      color: var(--danger-text);
+      background: var(--danger-bg);
+      padding: 8px 11px;
+      border-radius: 9px;
+      margin-bottom: 12px;
+      display: none;
     }
   </style>
 </head>
@@ -1053,8 +1172,41 @@
         <button type="button" class="text-link-btn" id="myOrdersRefreshBtn" onclick="syncMyOrders()"></button>
       </div>
 
+      <div id="myOrdersSuccess" class="success-msg"></div>
       <div id="myOrdersError" class="error-msg"></div>
       <div id="myOrdersList"></div>
+    </div>
+  </div>
+
+  <!-- Edit Existing Order Modal -->
+  <div class="modal-backdrop" id="editOrderModal">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3 class="modal-title" id="editOrderTitle"></h3>
+        <button type="button" class="close-btn" onclick="closeEditOrder()" aria-label="Close">×</button>
+      </div>
+
+      <div class="edit-order-meta" id="editOrderIdBadge"></div>
+
+      <div id="editOrderError" class="error-msg"></div>
+      <div id="editItemsList" class="edit-items-list"></div>
+
+      <div class="field">
+        <label for="editOrderNotes" id="lblEditNotes"></label>
+        <textarea id="editOrderNotes" rows="2"></textarea>
+      </div>
+
+      <div class="edit-total-bar">
+        <span id="editTotalLabel"></span>
+        <span id="editTotalValue">NT$ 0</span>
+      </div>
+
+      <div id="editEmptyHint" class="edit-empty-hint"></div>
+
+      <div class="modal-actions">
+        <button type="button" class="secondary-btn" id="btnBackEditOrder" onclick="closeEditOrder()"></button>
+        <button type="button" class="primary-btn" id="btnSaveEditOrder" onclick="saveEditedOrder()"></button>
+      </div>
     </div>
   </div>
 
@@ -1094,6 +1246,7 @@
         retry: "重新載入",
         noItems: "本期尚未上架預訂品項，請留意下次開單公告。",
         soldOut: "已售完",
+        soldOutDecreaseOnly: "已售完（僅可減量）",
         cartCount: (n) => `已選擇 ${n} 件商品`,
         cartEmpty: "尚未選擇商品",
         checkoutBtn: "查看訂單 / 預訂",
@@ -1118,6 +1271,7 @@
         receiptPickup: "取貨時間",
         receiptLocation: "取貨地點",
         receiptItems: "預訂品項",
+        receiptNotes: "備註",
         receiptTotal: "現場應付現金",
         receiptScreenshot: "此訂單已自動儲存在本瀏覽器的「我的訂單」中；仍建議截圖保存，以免更換手機或瀏覽器時遺失。",
         newOrderBtn: "完成並返回首頁",
@@ -1132,6 +1286,7 @@
         statusBadgeCancelled: "已取消",
         statusBadgePickedUp: "已取貨",
         orderPlacedAt: "下單時間",
+        editOrderBtn: "修改訂單",
         cancelOrderBtn: "取消訂單",
         confirmCancelBtn: "確定取消",
         keepOrderBtn: "保留訂單",
@@ -1139,7 +1294,15 @@
         cancelLockedClosed: "本期已截止，如需修改或取消請聯絡",
         cancelLockedPast: "歷史批次訂單無法於線上修改或取消",
         contactLineBtn: "i Oven 官方 LINE ↗",
-        cancelFailed: "取消失敗，請稍後再試或直接聯絡 i Oven。"
+        cancelFailed: "取消失敗，請稍後再試或直接聯絡 i Oven。",
+        editModalTitle: "修改預訂品項",
+        editTotalLabel: "更新後應付現金總計",
+        editEmptyHint: "訂單至少需要保留 1 件商品；若要全部取消，請返回點選「取消訂單」。",
+        editBackBtn: "返回我的訂單",
+        editSaveBtn: "儲存修改",
+        editSavingBtn: "儲存中...",
+        editSuccessBanner: "✓ 訂單內容已更新並同步至店家！",
+        editFailed: "更新失敗，請稍後再試或透過 LINE 聯絡 i Oven。"
       },
       en: {
         pageTitleSuffix: "Bi-Weekly Bread Preorder",
@@ -1164,6 +1327,7 @@
         retry: "Retry",
         noItems: "No items are currently open for preorder. Please check back for our next bake!",
         soldOut: "Sold Out",
+        soldOutDecreaseOnly: "Sold Out (decrease only)",
         cartCount: (n) => `${n} item${n === 1 ? "" : "s"} selected`,
         cartEmpty: "No items selected",
         checkoutBtn: "Review & Preorder",
@@ -1188,6 +1352,7 @@
         receiptPickup: "Pickup Window",
         receiptLocation: "Location",
         receiptItems: "Items",
+        receiptNotes: "Notes",
         receiptTotal: "Cash Due at Pickup",
         receiptScreenshot: "Saved automatically in 'My Orders' on this browser. We still recommend taking a screenshot in case you switch devices or browsers.",
         newOrderBtn: "Done & Return to Menu",
@@ -1202,6 +1367,7 @@
         statusBadgeCancelled: "Cancelled",
         statusBadgePickedUp: "Picked Up",
         orderPlacedAt: "Placed",
+        editOrderBtn: "Edit Order",
         cancelOrderBtn: "Cancel Order",
         confirmCancelBtn: "Confirm Cancel",
         keepOrderBtn: "Keep Order",
@@ -1209,7 +1375,15 @@
         cancelLockedClosed: "Cutoff passed — to edit or cancel, contact",
         cancelLockedPast: "Past bake orders cannot be edited or cancelled online",
         contactLineBtn: "i Oven LINE ↗",
-        cancelFailed: "Could not cancel order. Please try again or contact i Oven."
+        cancelFailed: "Could not cancel order. Please try again or contact i Oven.",
+        editModalTitle: "Edit Your Order",
+        editTotalLabel: "Updated Cash Due at Pickup",
+        editEmptyHint: "Keep at least 1 item in your order. To remove everything, go back and use Cancel Order.",
+        editBackBtn: "Back to My Orders",
+        editSaveBtn: "Save Changes",
+        editSavingBtn: "Saving...",
+        editSuccessBanner: "✓ Your order has been updated!",
+        editFailed: "Could not update order. Please try again or contact i Oven via LINE."
       }
     };
 
@@ -1243,12 +1417,18 @@
     let isLoading = true;
     let loadFailed = false;
 
-    // My Orders State
+    // My Orders & Edit State
     let savedOrders = [];
     let isSyncingOrders = false;
     let orderSyncError = false;
     let confirmingCancelId = null;
     let cancellingOrderId = null;
+
+    let editingOrderId = null;
+    let editCatalog = [];     // Combined menu + original order items
+    let editQtyMap = {};      // Current edited qty by item id
+    let editOrigQtyMap = {};  // Original qty by item id (for Sold Out decrease-only safeguard)
+    let isSavingEdit = false;
 
     function t(key) {
       return I18N[currentLang][key];
@@ -1454,6 +1634,9 @@
       if (document.getElementById("myOrdersModal").classList.contains("show")) {
         renderMyOrdersModal();
       }
+      if (document.getElementById("editOrderModal").classList.contains("show")) {
+        renderEditOrderModal();
+      }
     }
 
     function renderMenu() {
@@ -1605,6 +1788,14 @@
         items: lines.map(({ item, qty }) => ({ id: item.id, qty }))
       };
 
+      const localItems = lines.map(({ item, qty, lineTotal }) => ({
+        id: item.id,
+        nameZh: item.nameZh,
+        nameEn: item.nameEn || item.nameZh,
+        qty,
+        price: item.price,
+        lineTotal
+      }));
       const summaryZh = lines.map(({ item, qty }) => `${item.nameZh} x${qty}`).join(", ");
       const summaryEn = lines.map(({ item, qty }) => `${item.nameEn || item.nameZh} x${qty}`).join(", ");
 
@@ -1623,6 +1814,7 @@
           totalCash,
           summaryZh,
           summaryEn,
+          items: localItems,
           lines
         };
         addOrderToHistory({
@@ -1636,10 +1828,12 @@
           totalCash,
           summaryZh,
           summaryEn,
+          items: localItems,
           notes,
           status: "Active",
           pickedUp: false,
-          canCancel: true
+          canCancel: true,
+          canEdit: true
         });
         submitBtn.disabled = false;
         submitBtn.textContent = t("submit");
@@ -1670,7 +1864,8 @@
           pickupLocation: data.pickupLocation || storeSettings.pickupLocation,
           totalCash: data.totalCash,
           summaryZh: data.summary || summaryZh,
-          summaryEn: summaryEn,
+          summaryEn: data.summaryEn || summaryEn,
+          items: Array.isArray(data.items) && data.items.length ? data.items : localItems,
           lines
         };
 
@@ -1685,10 +1880,12 @@
           totalCash: lastReceipt.totalCash,
           summaryZh: lastReceipt.summaryZh,
           summaryEn: lastReceipt.summaryEn,
+          items: lastReceipt.items,
           notes,
           status: "Active",
           pickedUp: false,
-          canCancel: true
+          canCancel: true,
+          canEdit: true
         });
 
         closeCheckout();
@@ -1742,18 +1939,26 @@
 
     /* ---------- My Orders Modal & Live Sync ---------- */
 
-    function openMyOrders() {
+    function openMyOrders(showSuccessBanner) {
       confirmingCancelId = null;
       document.getElementById("myOrdersError").style.display = "none";
+      const okBox = document.getElementById("myOrdersSuccess");
+      if (showSuccessBanner) {
+        okBox.textContent = t("editSuccessBanner");
+        okBox.style.display = "block";
+      } else {
+        okBox.style.display = "none";
+      }
       document.getElementById("myOrdersModal").classList.add("show");
       renderMyOrdersModal();
-      if (savedOrders.length > 0) {
+      if (savedOrders.length > 0 && !showSuccessBanner) {
         syncMyOrders();
       }
     }
 
     function closeMyOrders() {
       confirmingCancelId = null;
+      document.getElementById("myOrdersSuccess").style.display = "none";
       document.getElementById("myOrdersModal").classList.remove("show");
     }
 
@@ -1772,10 +1977,10 @@
         await new Promise((r) => setTimeout(r, 250));
         const openStore = isStoreOpen();
         const curBatch = storeSettings ? storeSettings.batchDate : "";
-        savedOrders = savedOrders.map((o) => ({
-          ...o,
-          canCancel: openStore && o.batchDate === curBatch && String(o.status).toLowerCase() === "active" && !o.pickedUp
-        }));
+        savedOrders = savedOrders.map((o) => {
+          const canMod = openStore && o.batchDate === curBatch && String(o.status).toLowerCase() === "active" && !o.pickedUp;
+          return { ...o, canCancel: canMod, canEdit: canMod };
+        });
         persistSavedOrders();
         isSyncingOrders = false;
         renderMyOrdersModal();
@@ -1809,18 +2014,22 @@
         savedOrders = savedOrders.map((local) => {
           const live = liveMap[local.orderId];
           if (!live) {
-            return { ...local, canCancel: false };
+            return { ...local, canCancel: false, canEdit: false };
           }
+          const canMod = Boolean(live.canEdit !== undefined ? live.canEdit : live.canCancel);
           return {
             ...local,
             batchDate: live.batchDate || local.batchDate,
             customerName: live.customerName || local.customerName,
             summaryZh: live.summary || local.summaryZh,
+            summaryEn: live.summaryEn || local.summaryEn,
+            items: Array.isArray(live.items) && live.items.length ? live.items : (local.items || []),
             totalCash: live.totalCash,
             notes: live.notes,
             status: live.status,
             pickedUp: Boolean(live.pickedUp),
-            canCancel: Boolean(live.canCancel)
+            canCancel: Boolean(live.canCancel),
+            canEdit: canMod
           };
         });
 
@@ -1837,6 +2046,7 @@
     function promptCancelOrder(orderId) {
       confirmingCancelId = orderId;
       document.getElementById("myOrdersError").style.display = "none";
+      document.getElementById("myOrdersSuccess").style.display = "none";
       renderMyOrdersModal();
     }
 
@@ -1851,13 +2061,14 @@
 
       const errBox = document.getElementById("myOrdersError");
       errBox.style.display = "none";
+      document.getElementById("myOrdersSuccess").style.display = "none";
       cancellingOrderId = orderId;
       renderMyOrdersModal();
 
       if (!APPS_SCRIPT_URL.trim()) {
         await new Promise((r) => setTimeout(r, 300));
         savedOrders = savedOrders.map((o) =>
-          o.orderId === orderId ? { ...o, status: "Cancelled", canCancel: false } : o
+          o.orderId === orderId ? { ...o, status: "Cancelled", canCancel: false, canEdit: false } : o
         );
         persistSavedOrders();
         confirmingCancelId = null;
@@ -1884,7 +2095,7 @@
         }
 
         savedOrders = savedOrders.map((o) =>
-          o.orderId === orderId ? { ...o, status: "Cancelled", canCancel: false } : o
+          o.orderId === orderId ? { ...o, status: "Cancelled", canCancel: false, canEdit: false } : o
         );
         persistSavedOrders();
         confirmingCancelId = null;
@@ -1902,6 +2113,11 @@
       document.getElementById("myOrdersDeviceNote").textContent = t("myOrdersDeviceNote");
       document.getElementById("myOrdersRefreshBtn").textContent = t("myOrdersRefresh");
       document.getElementById("myOrdersRefreshBtn").style.display = savedOrders.length ? "inline" : "none";
+
+      const okBox = document.getElementById("myOrdersSuccess");
+      if (okBox.style.display === "block") {
+        okBox.textContent = t("editSuccessBanner");
+      }
 
       const syncLabel = document.getElementById("myOrdersSyncStatus");
       if (!savedOrders.length) {
@@ -1927,6 +2143,7 @@
         const statusLower = String(o.status || "Active").toLowerCase();
         const isCancelled = statusLower === "cancelled";
         const isPickedUp = Boolean(o.pickedUp);
+        const canModify = Boolean(o.canEdit !== undefined ? o.canEdit : o.canCancel);
 
         let badgeClass = "badge-active";
         let badgeText = t("statusBadgeActive");
@@ -1946,16 +2163,21 @@
         if (!isCancelled && !isPickedUp) {
           if (cancellingOrderId === o.orderId) {
             actionHtml = `<button type="button" class="danger-solid-btn" disabled>${escapeHtml(t("cancellingBtn"))}</button>`;
-          } else if (o.canCancel) {
+          } else if (canModify) {
             if (confirmingCancelId === o.orderId) {
               actionHtml = `
-                <div class="cancel-confirm-box">
+                <div class="card-action-group">
                   <button type="button" class="secondary-btn" style="padding:6px 12px;font-size:0.84rem;" onclick="abortCancelOrder()">${escapeHtml(t("keepOrderBtn"))}</button>
                   <button type="button" class="danger-solid-btn" onclick="confirmCancelOrder('${escapeHtml(o.orderId)}')">${escapeHtml(t("confirmCancelBtn"))}</button>
                 </div>
               `;
             } else {
-              actionHtml = `<button type="button" class="danger-outline-btn" onclick="promptCancelOrder('${escapeHtml(o.orderId)}')">${escapeHtml(t("cancelOrderBtn"))}</button>`;
+              actionHtml = `
+                <div class="card-action-group">
+                  <button type="button" class="edit-outline-btn" onclick="openEditOrder('${escapeHtml(o.orderId)}')" ${isSyncingOrders ? "disabled" : ""}>${escapeHtml(t("editOrderBtn"))}</button>
+                  <button type="button" class="danger-outline-btn" onclick="promptCancelOrder('${escapeHtml(o.orderId)}')" ${isSyncingOrders ? "disabled" : ""}>${escapeHtml(t("cancelOrderBtn"))}</button>
+                </div>
+              `;
             }
           } else if (!openStore && o.batchDate === curBatch) {
             actionHtml = `
@@ -1978,6 +2200,7 @@
             <div class="history-meta"><strong>${escapeHtml(t("receiptName"))}：</strong>${escapeHtml(o.customerName)}</div>
             <div class="history-meta"><strong>${escapeHtml(t("receiptPickup"))}：</strong>${escapeHtml(o.batchDate)}${o.pickupTime ? " " + escapeHtml(o.pickupTime) : ""}</div>
             <div class="history-meta"><strong>${escapeHtml(t("receiptItems"))}：</strong>${escapeHtml(displayItems)}</div>
+            ${o.notes ? `<div class="history-meta"><strong>${escapeHtml(t("receiptNotes"))}：</strong>${escapeHtml(o.notes)}</div>` : ""}
             ${o.timestamp ? `<div class="history-meta" style="font-size:0.8rem;color:var(--muted);"><strong>${escapeHtml(t("orderPlacedAt"))}：</strong>${escapeHtml(o.timestamp)}</div>` : ""}
             <div class="history-card-foot">
               <span class="history-total">NT$ ${Number(o.totalCash || 0).toLocaleString()}</span>
@@ -1986,6 +2209,257 @@
           </div>
         `;
       }).join("");
+    }
+
+    /* ---------- Edit Existing Order Modal ---------- */
+
+    function openEditOrder(orderId) {
+      const target = savedOrders.find((o) => o.orderId === orderId);
+      if (!target || !isStoreOpen()) return;
+
+      editingOrderId = orderId;
+      editQtyMap = {};
+      editOrigQtyMap = {};
+      isSavingEdit = false;
+
+      const existingItems = Array.isArray(target.items) ? target.items : [];
+      existingItems.forEach((it) => {
+        const qty = Number(it.qty) || 0;
+        if (it.id && qty > 0) {
+          editQtyMap[it.id] = (editQtyMap[it.id] || 0) + qty;
+          editOrigQtyMap[it.id] = (editOrigQtyMap[it.id] || 0) + qty;
+        }
+      });
+
+      // Build combined catalog: all live menu items + any original items that are now hidden
+      const seen = {};
+      editCatalog = [];
+      menuItems.forEach((m) => {
+        seen[m.id] = true;
+        editCatalog.push({
+          id: m.id,
+          nameZh: m.nameZh,
+          nameEn: m.nameEn || m.nameZh,
+          price: Number(m.price) || 0,
+          packSize: m.packSize || "",
+          status: m.status || "Open"
+        });
+      });
+
+      existingItems.forEach((it) => {
+        if (!it.id || seen[it.id]) return;
+        seen[it.id] = true;
+        editCatalog.push({
+          id: it.id,
+          nameZh: it.nameZh,
+          nameEn: it.nameEn || it.nameZh,
+          price: Number(it.price) || 0,
+          packSize: "",
+          status: "Sold Out"
+        });
+      });
+
+      // Sort so items currently in the customer's order appear at the top for quick editing
+      editCatalog.sort((a, b) => {
+        const aIn = (editOrigQtyMap[a.id] || 0) > 0 ? 1 : 0;
+        const bIn = (editOrigQtyMap[b.id] || 0) > 0 ? 1 : 0;
+        return bIn - aIn;
+      });
+
+      document.getElementById("editOrderNotes").value = target.notes || "";
+      document.getElementById("editOrderError").style.display = "none";
+
+      document.getElementById("myOrdersModal").classList.remove("show");
+      document.getElementById("editOrderModal").classList.add("show");
+      renderEditOrderModal();
+    }
+
+    function closeEditOrder() {
+      if (isSavingEdit) return;
+      editingOrderId = null;
+      document.getElementById("editOrderModal").classList.remove("show");
+      document.getElementById("myOrdersModal").classList.add("show");
+      renderMyOrdersModal();
+    }
+
+    function updateEditQty(itemId, delta) {
+      if (isSavingEdit) return;
+      const item = editCatalog.find((m) => m.id === itemId);
+      if (!item) return;
+
+      const isOpenItem = String(item.status).toLowerCase() === "open";
+      const origQty = editOrigQtyMap[itemId] || 0;
+      const curQty = editQtyMap[itemId] || 0;
+      const nextQty = curQty + delta;
+
+      if (nextQty < 0) return;
+      if (!isOpenItem && nextQty > origQty) return;
+
+      if (nextQty === 0) {
+        delete editQtyMap[itemId];
+      } else {
+        editQtyMap[itemId] = nextQty;
+      }
+      renderEditOrderModal();
+    }
+
+    function getEditTotals() {
+      let totalQty = 0;
+      let totalCash = 0;
+      const lines = [];
+      editCatalog.forEach((item) => {
+        const qty = editQtyMap[item.id] || 0;
+        if (qty > 0) {
+          const lineTotal = item.price * qty;
+          totalQty += qty;
+          totalCash += lineTotal;
+          lines.push({ item, qty, lineTotal });
+        }
+      });
+      return { totalQty, totalCash, lines };
+    }
+
+    function renderEditOrderModal() {
+      if (!editingOrderId) return;
+      document.getElementById("editOrderTitle").textContent = t("editModalTitle");
+      document.getElementById("editOrderIdBadge").textContent = `${t("receiptOrderNo")}: ${editingOrderId}`;
+      document.getElementById("lblEditNotes").textContent = t("notesLabel");
+      document.getElementById("editOrderNotes").placeholder = t("notesPlaceholder");
+      document.getElementById("editTotalLabel").textContent = t("editTotalLabel");
+      document.getElementById("btnBackEditOrder").textContent = t("editBackBtn");
+
+      const listEl = document.getElementById("editItemsList");
+      listEl.innerHTML = editCatalog.map((item) => {
+        const isOpenItem = String(item.status).toLowerCase() === "open";
+        const origQty = editOrigQtyMap[item.id] || 0;
+        const qty = editQtyMap[item.id] || 0;
+
+        // Hide sold-out breads that were never part of this customer's order to keep the list clean
+        if (!isOpenItem && origQty === 0) return "";
+
+        const name = currentLang === "zh" ? item.nameZh : (item.nameEn || item.nameZh);
+        const packLabel = formatPackSize(item.packSize);
+        const disableMinus = isSavingEdit || qty <= 0;
+        const disablePlus = isSavingEdit || (!isOpenItem && qty >= origQty);
+
+        return `
+          <div class="edit-item-row ${qty > 0 ? "in-edit-cart" : ""} ${!isOpenItem ? "is-soldout" : ""}">
+            <div class="edit-item-info">
+              <div class="edit-item-name">${escapeHtml(name)}</div>
+              <div class="edit-item-sub">
+                <span>NT$ ${Number(item.price).toLocaleString()}</span>
+                ${packLabel ? `<span class="badge badge-pack" style="margin-top:0;">${escapeHtml(packLabel)}</span>` : ""}
+                ${!isOpenItem ? `<span class="badge badge-soldout">${escapeHtml(t("soldOutDecreaseOnly"))}</span>` : ""}
+              </div>
+            </div>
+            <div class="qty-control">
+              <button type="button" class="qty-btn" onclick="updateEditQty('${escapeHtml(item.id)}', -1)" ${disableMinus ? "disabled" : ""} aria-label="Decrease">−</button>
+              <span class="qty-num">${qty}</span>
+              <button type="button" class="qty-btn" onclick="updateEditQty('${escapeHtml(item.id)}', 1)" ${disablePlus ? "disabled" : ""} aria-label="Increase">+</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const { totalQty, totalCash } = getEditTotals();
+      document.getElementById("editTotalValue").textContent = `NT$ ${totalCash.toLocaleString()}`;
+
+      const emptyHint = document.getElementById("editEmptyHint");
+      emptyHint.textContent = t("editEmptyHint");
+      emptyHint.style.display = totalQty === 0 ? "block" : "none";
+
+      const saveBtn = document.getElementById("btnSaveEditOrder");
+      saveBtn.textContent = isSavingEdit ? t("editSavingBtn") : t("editSaveBtn");
+      saveBtn.disabled = isSavingEdit || totalQty === 0;
+      document.getElementById("btnBackEditOrder").disabled = isSavingEdit;
+    }
+
+    async function saveEditedOrder() {
+      const target = savedOrders.find((o) => o.orderId === editingOrderId);
+      if (!target || isSavingEdit) return;
+
+      const { totalQty, totalCash, lines } = getEditTotals();
+      if (totalQty === 0) return;
+
+      const newNotes = document.getElementById("editOrderNotes").value.trim();
+      const errBox = document.getElementById("editOrderError");
+      errBox.style.display = "none";
+
+      isSavingEdit = true;
+      renderEditOrderModal();
+
+      const updatedItemsLocal = lines.map(({ item, qty, lineTotal }) => ({
+        id: item.id,
+        nameZh: item.nameZh,
+        nameEn: item.nameEn || item.nameZh,
+        qty,
+        price: item.price,
+        lineTotal
+      }));
+      const summaryZh = lines.map(({ item, qty }) => `${item.nameZh} x${qty}`).join(", ");
+      const summaryEn = lines.map(({ item, qty }) => `${item.nameEn || item.nameZh} x${qty}`).join(", ");
+
+      if (!APPS_SCRIPT_URL.trim()) {
+        await new Promise((r) => setTimeout(r, 350));
+        savedOrders = savedOrders.map((o) =>
+          o.orderId === target.orderId
+            ? { ...o, items: updatedItemsLocal, summaryZh, summaryEn, totalCash, notes: newNotes }
+            : o
+        );
+        persistSavedOrders();
+        isSavingEdit = false;
+        editingOrderId = null;
+        document.getElementById("editOrderModal").classList.remove("show");
+        openMyOrders(true);
+        return;
+      }
+
+      try {
+        const res = await fetch(APPS_SCRIPT_URL.trim(), {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "updateOrder",
+            orderId: target.orderId,
+            contact: target.contact,
+            timestamp: target.timestamp,
+            notes: newNotes,
+            items: lines.map(({ item, qty }) => ({ id: item.id, qty }))
+          })
+        });
+        const data = await res.json();
+        if (!data.success) {
+          throw new Error(data.error || t("editFailed"));
+        }
+
+        savedOrders = savedOrders.map((o) =>
+          o.orderId === target.orderId
+            ? {
+                ...o,
+                items: Array.isArray(data.items) ? data.items : updatedItemsLocal,
+                summaryZh: data.summary || summaryZh,
+                summaryEn: data.summaryEn || summaryEn,
+                totalCash: Number(data.totalCash) || totalCash,
+                notes: data.notes !== undefined ? data.notes : newNotes,
+                canCancel: Boolean(data.canCancel),
+                canEdit: Boolean(data.canEdit)
+              }
+            : o
+        );
+        persistSavedOrders();
+
+        isSavingEdit = false;
+        editingOrderId = null;
+        document.getElementById("editOrderModal").classList.remove("show");
+        openMyOrders(true);
+        loadStoreData();
+      } catch (err) {
+        isSavingEdit = false;
+        errBox.textContent = err.message || t("editFailed");
+        errBox.style.display = "block";
+        renderEditOrderModal();
+      }
     }
 
     // Initialize
