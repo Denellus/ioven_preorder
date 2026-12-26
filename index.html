@@ -1049,4 +1049,912 @@
         footerTitle: "想認識更多 i Oven 的故事嗎？",
         footerDesc: "瀏覽我們的木柴石窯烘焙理念、歐式手工蛋糕、窯烤披薩與花蓮店面資訊。",
         footerBtn: "前往 i Oven 官方網站 ↗",
-        demoNotice: "目前為示範模式（尚未填入 Google Apps Script 網址）。填入網址
+        demoNotice: "目前為示範模式（尚未填入 Google Apps Script 網址）。填入網址後將自動連線至您的 Google 試算表。",
+        statusOpen: "開放預訂中",
+        statusClosed: "本期預訂已關閉",
+        paymentTag: "💵 現場取貨・現金付款",
+        pickupDate: "取貨日期",
+        pickupTime: "取貨時間",
+        pickupLocation: "取貨地點",
+        orderDeadline: "預訂截止時間",
+        menuHeading: "本期可預訂品項",
+        menuSubnote: "請選擇數量，於取貨時現金結帳",
+        loading: "正在載入最新菜單...",
+        loadError: "無法載入菜單，請稍後再試。",
+        retry: "重新載入",
+        noItems: "本期尚未上架預訂品項，請留意下次開單公告。",
+        soldOut: "已售完",
+        cartCount: (n) => `已選擇 ${n} 件商品`,
+        cartEmpty: "尚未選擇商品",
+        checkoutBtn: "查看訂單 / 預訂",
+        closedBtn: "目前暫停預訂",
+        modalTitle: "確認預訂資訊",
+        totalCashLabel: "取貨應付現金總計",
+        nameLabel: "您的姓名 *",
+        namePlaceholder: "請輸入取貨人姓名",
+        contactLabel: "聯絡電話或 LINE ID *",
+        contactPlaceholder: "例如：0912-345-678 或 LINE ID",
+        notesLabel: "備註（選填）",
+        notesPlaceholder: "例如：預計 16:00 取貨、需要切片等",
+        cashReminder: "提醒：本網站不收線上款項，請於取貨當天現場以現金付款。",
+        cancel: "返回修改",
+        submit: "確認送出預訂",
+        submitting: "送出中...",
+        errMissingInfo: "請完整填寫姓名與聯絡方式。",
+        errNetwork: "送出失敗，請檢查網路連線後再試一次。",
+        receiptTitle: "預訂成功！",
+        receiptOrderNo: "訂單編號",
+        receiptName: "訂購人",
+        receiptPickup: "取貨時間",
+        receiptLocation: "取貨地點",
+        receiptItems: "預訂品項",
+        receiptTotal: "現場應付現金",
+        receiptScreenshot: "此訂單已自動儲存在本瀏覽器的「我的訂單」中；仍建議截圖保存，以免更換手機或瀏覽器時遺失。",
+        newOrderBtn: "完成並返回首頁",
+        myOrdersTitle: "我的訂單紀錄",
+        myOrdersDeviceNote: "訂單紀錄儲存在您目前使用的手機瀏覽器中，並與店家試算表即時同步。若更換裝置或瀏覽器將無法看到先前的紀錄。",
+        myOrdersEmpty: "目前在此瀏覽器中尚未有預訂紀錄。",
+        myOrdersSyncing: "正在與店家同步最新訂單狀態...",
+        myOrdersSynced: "已與店家即時同步",
+        myOrdersSyncErr: "目前無法同步最新狀態，以下顯示本機紀錄。",
+        myOrdersRefresh: "重新整理狀態",
+        statusBadgeActive: "已成立",
+        statusBadgeCancelled: "已取消",
+        statusBadgePickedUp: "已取貨",
+        orderPlacedAt: "下單時間",
+        cancelOrderBtn: "取消訂單",
+        confirmCancelBtn: "確定取消",
+        keepOrderBtn: "保留訂單",
+        cancellingBtn: "取消中...",
+        cancelLockedClosed: "本期已截止，如需取消請直接聯絡 i Oven",
+        cancelLockedPast: "歷史批次訂單無法於線上取消",
+        cancelFailed: "取消失敗，請稍後再試或直接聯絡 i Oven。"
+      },
+      en: {
+        pageTitleSuffix: "Bi-Weekly Bread Preorder",
+        myOrdersBtn: "My Orders",
+        lineTopLink: "Official LINE ↗",
+        aboutTopLink: "About i Oven ↗",
+        footerTitle: "Want to learn more about i Oven?",
+        footerDesc: "Explore our woodfire stone oven story, European cakes, Neapolitan pizzas, and Hualien shop details.",
+        footerBtn: "Visit i Oven Website ↗",
+        demoNotice: "Demo Mode active (APPS_SCRIPT_URL is empty). Paste your Web App URL in index.html to connect to your live Google Sheet.",
+        statusOpen: "Preorders Open",
+        statusClosed: "Preorders Closed",
+        paymentTag: "💵 Pickup Only · Cash at Pickup",
+        pickupDate: "Pickup Date",
+        pickupTime: "Pickup Hours",
+        pickupLocation: "Pickup Location",
+        orderDeadline: "Order Cutoff",
+        menuHeading: "Available This Bake",
+        menuSubnote: "Select quantities below · Pay cash on pickup",
+        loading: "Loading current menu...",
+        loadError: "Could not load the menu. Please try again.",
+        retry: "Retry",
+        noItems: "No items are currently open for preorder. Please check back for our next bake!",
+        soldOut: "Sold Out",
+        cartCount: (n) => `${n} item${n === 1 ? "" : "s"} selected`,
+        cartEmpty: "No items selected",
+        checkoutBtn: "Review & Preorder",
+        closedBtn: "Preorders Closed",
+        modalTitle: "Confirm Your Preorder",
+        totalCashLabel: "Total Cash Due at Pickup",
+        nameLabel: "Your Name *",
+        namePlaceholder: "Full name for pickup",
+        contactLabel: "Phone Number or LINE ID *",
+        contactPlaceholder: "e.g., 0912-345-678 or LINE ID",
+        notesLabel: "Notes (Optional)",
+        notesPlaceholder: "e.g., Estimated pickup time or special requests",
+        cashReminder: "Note: No online payment is collected. Please pay in cash when you pick up your order.",
+        cancel: "Back",
+        submit: "Place Preorder",
+        submitting: "Submitting...",
+        errMissingInfo: "Please enter both your name and phone number or LINE ID.",
+        errNetwork: "Could not submit your order. Please check your connection and try again.",
+        receiptTitle: "Preorder Confirmed!",
+        receiptOrderNo: "Order ID",
+        receiptName: "Customer",
+        receiptPickup: "Pickup Window",
+        receiptLocation: "Location",
+        receiptItems: "Items",
+        receiptTotal: "Cash Due at Pickup",
+        receiptScreenshot: "Saved automatically in 'My Orders' on this browser. We still recommend taking a screenshot in case you switch devices or browsers.",
+        newOrderBtn: "Done & Return to Menu",
+        myOrdersTitle: "My Orders",
+        myOrdersDeviceNote: "Your order history is saved in this browser and synced live with i Oven. Orders placed on another device or browser will not appear here.",
+        myOrdersEmpty: "No preorders found on this browser yet.",
+        myOrdersSyncing: "Syncing live order status...",
+        myOrdersSynced: "Synced live with bakery",
+        myOrdersSyncErr: "Could not sync live status right now. Showing saved copy.",
+        myOrdersRefresh: "Refresh Status",
+        statusBadgeActive: "Active",
+        statusBadgeCancelled: "Cancelled",
+        statusBadgePickedUp: "Picked Up",
+        orderPlacedAt: "Placed",
+        cancelOrderBtn: "Cancel Order",
+        confirmCancelBtn: "Confirm Cancel",
+        keepOrderBtn: "Keep Order",
+        cancellingBtn: "Cancelling...",
+        cancelLockedClosed: "Cutoff passed — please contact i Oven directly to cancel",
+        cancelLockedPast: "Past bake orders cannot be cancelled online",
+        cancelFailed: "Could not cancel order. Please try again or contact i Oven."
+      }
+    };
+
+    const DEMO_DATA = {
+      settings: {
+        bakeryNameZh: "i Oven 麵包預訂",
+        bakeryNameEn: "i Oven Bread Preorder",
+        storeStatus: "Open",
+        batchDate: "2026-12-26",
+        pickupTime: "14:00 - 18:00",
+        pickupLocation: "花蓮市林森路315巷45號 (Cash on Pickup)",
+        orderDeadline: "2026-12-24 20:00",
+        announcement: "每兩週出爐一次！請於截止前預訂，取貨當日現場現金付款。"
+      },
+      menu: [
+        { id: "B01", nameZh: "原味巧巴達", nameEn: "Ciabatta", price: 170, packSize: "", status: "Open", description: "", photoUrl: "" },
+        { id: "B04", nameZh: "麥香核桃", nameEn: "Wholemeal walnut bread / loaf", price: 180, packSize: "", status: "Open", description: "", photoUrl: "" },
+        { id: "B05", nameZh: "半奶生土司", nameEn: "Semi-milk toast", price: 180, packSize: "", status: "Sold Out", description: "", photoUrl: "" },
+        { id: "B07", nameZh: "牛奶圓麵包", nameEn: "Milk buns", price: 200, packSize: "4 pcs (4入)", status: "Open", description: "", photoUrl: "" },
+        { id: "B09", nameZh: "全麥原味貝果", nameEn: "Wholemeal bagels", price: 200, packSize: "4 pcs (4入)", status: "Open", description: "", photoUrl: "" },
+        { id: "B14", nameZh: "小法棍", nameEn: "French rolls", price: 200, packSize: "4 pcs (4入)", status: "Open", description: "", photoUrl: "" }
+      ]
+    };
+
+    // App State
+    let currentLang = "zh";
+    let storeSettings = null;
+    let menuItems = [];
+    let cart = {};
+    let lastReceipt = null;
+    let isLoading = true;
+    let loadFailed = false;
+
+    // My Orders State
+    let savedOrders = [];
+    let isSyncingOrders = false;
+    let orderSyncError = false;
+    let confirmingCancelId = null;
+    let cancellingOrderId = null;
+
+    function t(key) {
+      return I18N[currentLang][key];
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    /* ---------- Local Browser Memory (localStorage) ---------- */
+
+    function loadSavedOrders() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        savedOrders = Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        savedOrders = [];
+      }
+      updateMyOrdersBadge();
+    }
+
+    function persistSavedOrders() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(savedOrders.slice(0, 20)));
+      } catch (e) {
+        console.warn("Could not write to localStorage:", e);
+      }
+      updateMyOrdersBadge();
+    }
+
+    function addOrderToHistory(orderObj) {
+      savedOrders = [orderObj, ...savedOrders.filter((o) => o.orderId !== orderObj.orderId)].slice(0, 20);
+      persistSavedOrders();
+    }
+
+    function updateMyOrdersBadge() {
+      const badge = document.getElementById("myOrdersCount");
+      if (!badge) return;
+      if (savedOrders.length > 0) {
+        badge.style.display = "inline-flex";
+        badge.textContent = String(savedOrders.length);
+      } else {
+        badge.style.display = "none";
+      }
+    }
+
+    /* ---------- Store & Menu Logic ---------- */
+
+    function formatPackSize(raw) {
+      const text = String(raw || "").trim();
+      if (!text) return "";
+      const match = text.match(/^(.+?)\s*\((.+?)\)$/);
+      if (match) {
+        return currentLang === "zh" ? match[2].trim() : match[1].trim();
+      }
+      return text;
+    }
+
+    function isStoreOpen() {
+      return storeSettings && String(storeSettings.storeStatus).toLowerCase() === "open";
+    }
+
+    function setLanguage(lang) {
+      currentLang = lang === "en" ? "en" : "zh";
+      document.documentElement.lang = currentLang === "zh" ? "zh-Hant" : "en";
+      document.getElementById("btnZh").classList.toggle("active", currentLang === "zh");
+      document.getElementById("btnEn").classList.toggle("active", currentLang === "en");
+      renderAll();
+    }
+
+    async function loadStoreData() {
+      isLoading = true;
+      loadFailed = false;
+      renderAll();
+
+      if (!APPS_SCRIPT_URL.trim()) {
+        storeSettings = DEMO_DATA.settings;
+        menuItems = DEMO_DATA.menu;
+        isLoading = false;
+        renderAll();
+        return;
+      }
+
+      try {
+        const res = await fetch(APPS_SCRIPT_URL.trim(), { method: "GET", redirect: "follow" });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error || "Failed to load");
+        storeSettings = data.settings;
+        menuItems = Array.isArray(data.menu) ? data.menu : [];
+        isLoading = false;
+      } catch (err) {
+        console.error(err);
+        isLoading = false;
+        loadFailed = true;
+      }
+      renderAll();
+    }
+
+    function updateQty(itemId, delta) {
+      const item = menuItems.find((m) => m.id === itemId);
+      if (!item || !isStoreOpen() || String(item.status).toLowerCase() !== "open") return;
+      const next = (cart[itemId] || 0) + delta;
+      if (next <= 0) {
+        delete cart[itemId];
+      } else {
+        cart[itemId] = next;
+      }
+      renderMenu();
+      renderCartBar();
+    }
+
+    function getCartTotals() {
+      let totalQty = 0;
+      let totalCash = 0;
+      const lines = [];
+      menuItems.forEach((item) => {
+        const qty = cart[item.id] || 0;
+        if (qty > 0 && String(item.status).toLowerCase() === "open") {
+          const lineTotal = item.price * qty;
+          totalQty += qty;
+          totalCash += lineTotal;
+          lines.push({ item, qty, lineTotal });
+        }
+      });
+      return { totalQty, totalCash, lines };
+    }
+
+    function renderAll() {
+      const demoBanner = document.getElementById("demoBanner");
+      if (!APPS_SCRIPT_URL.trim()) {
+        demoBanner.style.display = "block";
+        demoBanner.textContent = t("demoNotice");
+      } else {
+        demoBanner.style.display = "none";
+      }
+
+      const brandName = storeSettings
+        ? (currentLang === "zh" ? storeSettings.bakeryNameZh : storeSettings.bakeryNameEn)
+        : (currentLang === "zh" ? "i Oven 麵包預訂" : "i Oven Bread Preorder");
+      document.getElementById("brandTitle").textContent = brandName;
+      document.title = `${brandName}｜${t("pageTitleSuffix")}`;
+
+      document.getElementById("myOrdersBtnText").textContent = t("myOrdersBtn");
+      updateMyOrdersBadge();
+
+      const lineLink = document.getElementById("lineTopLink");
+      lineLink.textContent = t("lineTopLink");
+      lineLink.href = LINE_URL;
+
+      const topLink = document.getElementById("aboutTopLink");
+      topLink.textContent = t("aboutTopLink");
+      topLink.href = MAIN_SITE_URL;
+
+      document.getElementById("footerTitle").textContent = t("footerTitle");
+      document.getElementById("footerDesc").textContent = t("footerDesc");
+      const footerBtn = document.getElementById("footerSiteBtn");
+      footerBtn.textContent = t("footerBtn");
+      footerBtn.href = MAIN_SITE_URL;
+
+      document.getElementById("paymentTag").textContent = t("paymentTag");
+      document.getElementById("lblPickupDate").textContent = t("pickupDate");
+      document.getElementById("lblPickupTime").textContent = t("pickupTime");
+      document.getElementById("lblPickupLoc").textContent = t("pickupLocation");
+      document.getElementById("lblDeadline").textContent = t("orderDeadline");
+      document.getElementById("menuHeading").textContent = t("menuHeading");
+      document.getElementById("menuSubnote").textContent = t("menuSubnote");
+
+      const pill = document.getElementById("statusPill");
+      if (storeSettings) {
+        const open = isStoreOpen();
+        pill.className = "status-pill " + (open ? "open" : "closed");
+        pill.textContent = "● " + (open ? t("statusOpen") : t("statusClosed"));
+        document.getElementById("valPickupDate").textContent = storeSettings.batchDate || "—";
+        document.getElementById("valPickupTime").textContent = storeSettings.pickupTime || "—";
+        document.getElementById("valPickupLoc").textContent = storeSettings.pickupLocation || "—";
+        document.getElementById("valDeadline").textContent = storeSettings.orderDeadline || "—";
+
+        const annBox = document.getElementById("announcementBox");
+        if (storeSettings.announcement) {
+          annBox.style.display = "block";
+          annBox.textContent = storeSettings.announcement;
+        } else {
+          annBox.style.display = "none";
+        }
+      } else {
+        pill.className = "status-pill open";
+        pill.textContent = t("loading");
+        document.getElementById("announcementBox").style.display = "none";
+      }
+
+      renderMenu();
+      renderCartBar();
+      renderCheckoutLabels();
+      if (lastReceipt && document.getElementById("receiptModal").classList.contains("show")) {
+        renderReceiptModal();
+      }
+      if (document.getElementById("myOrdersModal").classList.contains("show")) {
+        renderMyOrdersModal();
+      }
+    }
+
+    function renderMenu() {
+      const container = document.getElementById("menuContainer");
+
+      if (isLoading) {
+        container.className = "state-box";
+        container.innerHTML = `<p>${escapeHtml(t("loading"))}</p>`;
+        return;
+      }
+
+      if (loadFailed) {
+        container.className = "state-box";
+        container.innerHTML = `
+          <p style="margin-bottom:12px;">${escapeHtml(t("loadError"))}</p>
+          <button type="button" class="secondary-btn" onclick="loadStoreData()">${escapeHtml(t("retry"))}</button>
+        `;
+        return;
+      }
+
+      if (!menuItems.length) {
+        container.className = "state-box";
+        container.innerHTML = `<p>${escapeHtml(t("noItems"))}</p>`;
+        return;
+      }
+
+      const openStore = isStoreOpen();
+      container.className = "menu-grid";
+      container.innerHTML = menuItems.map((item) => {
+        const isSoldOut = String(item.status).toLowerCase() !== "open";
+        const qty = cart[item.id] || 0;
+        const primaryName = currentLang === "zh" ? item.nameZh : (item.nameEn || item.nameZh);
+        const packLabel = formatPackSize(item.packSize);
+        const disabledAttr = (!openStore || isSoldOut) ? "disabled" : "";
+
+        return `
+          <article class="item-card ${isSoldOut ? "sold-out" : ""} ${qty > 0 ? "in-cart" : ""}">
+            ${item.photoUrl ? `<img class="item-photo" src="${escapeHtml(item.photoUrl)}" alt="${escapeHtml(primaryName)}" loading="lazy" />` : ""}
+            <div class="item-body">
+              <div class="item-top">
+                <div>
+                  <div class="item-name">${escapeHtml(primaryName)}</div>
+                  ${packLabel ? `<span class="badge badge-pack">${escapeHtml(packLabel)}</span>` : ""}
+                </div>
+                ${isSoldOut ? `<span class="badge badge-soldout">${escapeHtml(t("soldOut"))}</span>` : ""}
+              </div>
+              ${item.description ? `<p class="item-desc">${escapeHtml(item.description)}</p>` : ""}
+              <div class="item-footer">
+                <div class="item-price">NT$ ${Number(item.price).toLocaleString()}</div>
+                <div class="qty-control">
+                  <button type="button" class="qty-btn" onclick="updateQty('${escapeHtml(item.id)}', -1)" ${qty === 0 || !openStore || isSoldOut ? "disabled" : ""} aria-label="Decrease">−</button>
+                  <span class="qty-num">${qty}</span>
+                  <button type="button" class="qty-btn" onclick="updateQty('${escapeHtml(item.id)}', 1)" ${disabledAttr} aria-label="Increase">+</button>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderCartBar() {
+      const { totalQty, totalCash } = getCartTotals();
+      const openStore = isStoreOpen();
+      document.getElementById("cartCountLabel").textContent =
+        totalQty > 0 ? t("cartCount")(totalQty) : t("cartEmpty");
+      document.getElementById("cartTotalLabel").textContent = `NT$ ${totalCash.toLocaleString()}`;
+
+      const btn = document.getElementById("openCheckoutBtn");
+      btn.textContent = openStore ? t("checkoutBtn") : t("closedBtn");
+      btn.disabled = !openStore || totalQty === 0;
+    }
+
+    function renderCheckoutLabels() {
+      document.getElementById("modalCheckoutTitle").textContent = t("modalTitle");
+      document.getElementById("lblName").textContent = t("nameLabel");
+      document.getElementById("customerName").placeholder = t("namePlaceholder");
+      document.getElementById("lblContact").textContent = t("contactLabel");
+      document.getElementById("customerContact").placeholder = t("contactPlaceholder");
+      document.getElementById("lblNotes").textContent = t("notesLabel");
+      document.getElementById("customerNotes").placeholder = t("notesPlaceholder");
+      document.getElementById("cashReminder").textContent = t("cashReminder");
+      document.getElementById("btnCancelModal").textContent = t("cancel");
+      const submitBtn = document.getElementById("btnSubmitOrder");
+      if (!submitBtn.disabled) submitBtn.textContent = t("submit");
+
+      if (document.getElementById("checkoutModal").classList.contains("show")) {
+        renderCheckoutSummary();
+      }
+    }
+
+    function renderCheckoutSummary() {
+      const { lines, totalCash } = getCartTotals();
+      const listEl = document.getElementById("checkoutItemsList");
+      listEl.innerHTML = lines.map(({ item, qty, lineTotal }) => {
+        const name = currentLang === "zh" ? item.nameZh : (item.nameEn || item.nameZh);
+        return `
+          <div class="order-row">
+            <span>${escapeHtml(name)} × ${qty}</span>
+            <span>NT$ ${lineTotal.toLocaleString()}</span>
+          </div>
+        `;
+      }).join("") + `
+        <div class="order-total-row">
+          <span>${escapeHtml(t("totalCashLabel"))}</span>
+          <span>NT$ ${totalCash.toLocaleString()}</span>
+        </div>
+      `;
+    }
+
+    function openCheckout() {
+      const { totalQty } = getCartTotals();
+      if (totalQty === 0 || !isStoreOpen()) return;
+      document.getElementById("checkoutError").style.display = "none";
+      renderCheckoutLabels();
+      renderCheckoutSummary();
+      document.getElementById("checkoutModal").classList.add("show");
+    }
+
+    function closeCheckout() {
+      document.getElementById("checkoutModal").classList.remove("show");
+    }
+
+    async function submitOrder(event) {
+      event.preventDefault();
+      const errBox = document.getElementById("checkoutError");
+      errBox.style.display = "none";
+
+      const customerName = document.getElementById("customerName").value.trim();
+      const contact = document.getElementById("customerContact").value.trim();
+      const notes = document.getElementById("customerNotes").value.trim();
+      const { lines, totalCash } = getCartTotals();
+
+      if (!customerName || !contact) {
+        errBox.textContent = t("errMissingInfo");
+        errBox.style.display = "block";
+        return;
+      }
+
+      const submitBtn = document.getElementById("btnSubmitOrder");
+      submitBtn.disabled = true;
+      submitBtn.textContent = t("submitting");
+
+      const payload = {
+        action: "createOrder",
+        customerName,
+        contact,
+        notes,
+        items: lines.map(({ item, qty }) => ({ id: item.id, qty }))
+      };
+
+      const summaryZh = lines.map(({ item, qty }) => `${item.nameZh} x${qty}`).join(", ");
+      const summaryEn = lines.map(({ item, qty }) => `${item.nameEn || item.nameZh} x${qty}`).join(", ");
+
+      if (!APPS_SCRIPT_URL.trim()) {
+        await new Promise((r) => setTimeout(r, 400));
+        const nowTs = new Date().toISOString().replace("T", " ").slice(0, 19);
+        const demoId = "DEMO-" + (storeSettings.batchDate || "0000").replace(/-/g, "") + "-" + String(savedOrders.length + 1).padStart(3, "0");
+        lastReceipt = {
+          orderId: demoId,
+          timestamp: nowTs,
+          customerName,
+          contact,
+          batchDate: storeSettings.batchDate,
+          pickupTime: storeSettings.pickupTime,
+          pickupLocation: storeSettings.pickupLocation,
+          totalCash,
+          summaryZh,
+          summaryEn,
+          lines
+        };
+        addOrderToHistory({
+          orderId: demoId,
+          timestamp: nowTs,
+          customerName,
+          contact,
+          batchDate: storeSettings.batchDate,
+          pickupTime: storeSettings.pickupTime,
+          pickupLocation: storeSettings.pickupLocation,
+          totalCash,
+          summaryZh,
+          summaryEn,
+          notes,
+          status: "Active",
+          pickedUp: false,
+          canCancel: true
+        });
+        submitBtn.disabled = false;
+        submitBtn.textContent = t("submit");
+        closeCheckout();
+        showReceipt();
+        return;
+      }
+
+      try {
+        const res = await fetch(APPS_SCRIPT_URL.trim(), {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!data.success) {
+          throw new Error(data.error || t("errNetwork"));
+        }
+
+        lastReceipt = {
+          orderId: data.orderId,
+          timestamp: data.timestamp || "",
+          customerName,
+          contact,
+          batchDate: data.batchDate || storeSettings.batchDate,
+          pickupTime: data.pickupTime || storeSettings.pickupTime,
+          pickupLocation: data.pickupLocation || storeSettings.pickupLocation,
+          totalCash: data.totalCash,
+          summaryZh: data.summary || summaryZh,
+          summaryEn: summaryEn,
+          lines
+        };
+
+        addOrderToHistory({
+          orderId: lastReceipt.orderId,
+          timestamp: lastReceipt.timestamp,
+          customerName,
+          contact,
+          batchDate: lastReceipt.batchDate,
+          pickupTime: lastReceipt.pickupTime,
+          pickupLocation: lastReceipt.pickupLocation,
+          totalCash: lastReceipt.totalCash,
+          summaryZh: lastReceipt.summaryZh,
+          summaryEn: lastReceipt.summaryEn,
+          notes,
+          status: "Active",
+          pickedUp: false,
+          canCancel: true
+        });
+
+        closeCheckout();
+        showReceipt();
+      } catch (err) {
+        errBox.textContent = err.message || t("errNetwork");
+        errBox.style.display = "block";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = t("submit");
+      }
+    }
+
+    function showReceipt() {
+      renderReceiptModal();
+      document.getElementById("receiptModal").classList.add("show");
+    }
+
+    function renderReceiptModal() {
+      if (!lastReceipt) return;
+      document.getElementById("receiptTitle").textContent = t("receiptTitle");
+      document.getElementById("receiptOrderId").textContent =
+        `${t("receiptOrderNo")}: ${lastReceipt.orderId}`;
+
+      const itemSummary = lastReceipt.lines.map(({ item, qty }) => {
+        const name = currentLang === "zh" ? item.nameZh : (item.nameEn || item.nameZh);
+        return `${name} × ${qty}`;
+      }).join("、");
+
+      document.getElementById("receiptDetails").innerHTML = `
+        <p><strong>${escapeHtml(t("receiptName"))}：</strong>${escapeHtml(lastReceipt.customerName)}</p>
+        <p><strong>${escapeHtml(t("receiptPickup"))}：</strong>${escapeHtml(lastReceipt.batchDate)} ${escapeHtml(lastReceipt.pickupTime)}</p>
+        <p><strong>${escapeHtml(t("receiptLocation"))}：</strong>${escapeHtml(lastReceipt.pickupLocation)}</p>
+        <p><strong>${escapeHtml(t("receiptItems"))}：</strong>${escapeHtml(itemSummary)}</p>
+        <p><strong>${escapeHtml(t("receiptTotal"))}：</strong>NT$ ${Number(lastReceipt.totalCash).toLocaleString()}</p>
+      `;
+
+      document.getElementById("receiptScreenshotNote").textContent = t("receiptScreenshot");
+      document.getElementById("btnNewOrder").textContent = t("newOrderBtn");
+    }
+
+    function finishOrder() {
+      document.getElementById("receiptModal").classList.remove("show");
+      cart = {};
+      lastReceipt = null;
+      document.getElementById("orderForm").reset();
+      renderMenu();
+      renderCartBar();
+      loadStoreData();
+    }
+
+    /* ---------- My Orders Modal & Live Sync ---------- */
+
+    function openMyOrders() {
+      confirmingCancelId = null;
+      document.getElementById("myOrdersError").style.display = "none";
+      document.getElementById("myOrdersModal").classList.add("show");
+      renderMyOrdersModal();
+      if (savedOrders.length > 0) {
+        syncMyOrders();
+      }
+    }
+
+    function closeMyOrders() {
+      confirmingCancelId = null;
+      document.getElementById("myOrdersModal").classList.remove("show");
+    }
+
+    async function syncMyOrders() {
+      if (!savedOrders.length) {
+        renderMyOrdersModal();
+        return;
+      }
+
+      isSyncingOrders = true;
+      orderSyncError = false;
+      document.getElementById("myOrdersError").style.display = "none";
+      renderMyOrdersModal();
+
+      if (!APPS_SCRIPT_URL.trim()) {
+        await new Promise((r) => setTimeout(r, 250));
+        const openStore = isStoreOpen();
+        const curBatch = storeSettings ? storeSettings.batchDate : "";
+        savedOrders = savedOrders.map((o) => ({
+          ...o,
+          canCancel: openStore && o.batchDate === curBatch && String(o.status).toLowerCase() === "active" && !o.pickedUp
+        }));
+        persistSavedOrders();
+        isSyncingOrders = false;
+        renderMyOrdersModal();
+        return;
+      }
+
+      try {
+        const lookupPayload = {
+          action: "getOrders",
+          orders: savedOrders.map((o) => ({
+            orderId: o.orderId,
+            contact: o.contact,
+            timestamp: o.timestamp
+          }))
+        };
+
+        const res = await fetch(APPS_SCRIPT_URL.trim(), {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(lookupPayload)
+        });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error || "Sync failed");
+
+        const liveMap = {};
+        (data.orders || []).forEach((lo) => {
+          liveMap[lo.orderId] = lo;
+        });
+
+        savedOrders = savedOrders.map((local) => {
+          const live = liveMap[local.orderId];
+          if (!live) {
+            return { ...local, canCancel: false };
+          }
+          return {
+            ...local,
+            batchDate: live.batchDate || local.batchDate,
+            customerName: live.customerName || local.customerName,
+            summaryZh: live.summary || local.summaryZh,
+            totalCash: live.totalCash,
+            notes: live.notes,
+            status: live.status,
+            pickedUp: Boolean(live.pickedUp),
+            canCancel: Boolean(live.canCancel)
+          };
+        });
+
+        persistSavedOrders();
+      } catch (err) {
+        console.error(err);
+        orderSyncError = true;
+      } finally {
+        isSyncingOrders = false;
+        renderMyOrdersModal();
+      }
+    }
+
+    function promptCancelOrder(orderId) {
+      confirmingCancelId = orderId;
+      document.getElementById("myOrdersError").style.display = "none";
+      renderMyOrdersModal();
+    }
+
+    function abortCancelOrder() {
+      confirmingCancelId = null;
+      renderMyOrdersModal();
+    }
+
+    async function confirmCancelOrder(orderId) {
+      const target = savedOrders.find((o) => o.orderId === orderId);
+      if (!target) return;
+
+      const errBox = document.getElementById("myOrdersError");
+      errBox.style.display = "none";
+      cancellingOrderId = orderId;
+      renderMyOrdersModal();
+
+      if (!APPS_SCRIPT_URL.trim()) {
+        await new Promise((r) => setTimeout(r, 300));
+        savedOrders = savedOrders.map((o) =>
+          o.orderId === orderId ? { ...o, status: "Cancelled", canCancel: false } : o
+        );
+        persistSavedOrders();
+        confirmingCancelId = null;
+        cancellingOrderId = null;
+        renderMyOrdersModal();
+        return;
+      }
+
+      try {
+        const res = await fetch(APPS_SCRIPT_URL.trim(), {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "cancelOrder",
+            orderId: target.orderId,
+            contact: target.contact,
+            timestamp: target.timestamp
+          })
+        });
+        const data = await res.json();
+        if (!data.success) {
+          throw new Error(data.error || t("cancelFailed"));
+        }
+
+        savedOrders = savedOrders.map((o) =>
+          o.orderId === orderId ? { ...o, status: "Cancelled", canCancel: false } : o
+        );
+        persistSavedOrders();
+        confirmingCancelId = null;
+      } catch (err) {
+        errBox.textContent = err.message || t("cancelFailed");
+        errBox.style.display = "block";
+      } finally {
+        cancellingOrderId = null;
+        renderMyOrdersModal();
+      }
+    }
+
+    function renderMyOrdersModal() {
+      document.getElementById("myOrdersModalTitle").textContent = t("myOrdersTitle");
+      document.getElementById("myOrdersDeviceNote").textContent = t("myOrdersDeviceNote");
+      document.getElementById("myOrdersRefreshBtn").textContent = t("myOrdersRefresh");
+      document.getElementById("myOrdersRefreshBtn").style.display = savedOrders.length ? "inline" : "none";
+
+      const syncLabel = document.getElementById("myOrdersSyncStatus");
+      if (!savedOrders.length) {
+        syncLabel.textContent = "";
+      } else if (isSyncingOrders) {
+        syncLabel.textContent = t("myOrdersSyncing");
+      } else if (orderSyncError) {
+        syncLabel.textContent = t("myOrdersSyncErr");
+      } else {
+        syncLabel.textContent = t("myOrdersSynced");
+      }
+
+      const listEl = document.getElementById("myOrdersList");
+      if (!savedOrders.length) {
+        listEl.innerHTML = `<div class="state-box" style="padding:26px 14px;">${escapeHtml(t("myOrdersEmpty"))}</div>`;
+        return;
+      }
+
+      const curBatch = storeSettings ? String(storeSettings.batchDate || "").trim() : "";
+      const openStore = isStoreOpen();
+
+      listEl.innerHTML = savedOrders.map((o) => {
+        const statusLower = String(o.status || "Active").toLowerCase();
+        const isCancelled = statusLower === "cancelled";
+        const isPickedUp = Boolean(o.pickedUp);
+
+        let badgeClass = "badge-active";
+        let badgeText = t("statusBadgeActive");
+        if (isCancelled) {
+          badgeClass = "badge-cancelled";
+          badgeText = t("statusBadgeCancelled");
+        } else if (isPickedUp) {
+          badgeClass = "badge-pickedup";
+          badgeText = t("statusBadgePickedUp");
+        }
+
+        const displayItems = currentLang === "zh"
+          ? (o.summaryZh || o.summaryEn || "")
+          : (o.summaryEn || o.summaryZh || "");
+
+        let actionHtml = "";
+        if (!isCancelled && !isPickedUp) {
+          if (cancellingOrderId === o.orderId) {
+            actionHtml = `<button type="button" class="danger-solid-btn" disabled>${escapeHtml(t("cancellingBtn"))}</button>`;
+          } else if (o.canCancel) {
+            if (confirmingCancelId === o.orderId) {
+              actionHtml = `
+                <div class="cancel-confirm-box">
+                  <button type="button" class="secondary-btn" style="padding:6px 12px;font-size:0.84rem;" onclick="abortCancelOrder()">${escapeHtml(t("keepOrderBtn"))}</button>
+                  <button type="button" class="danger-solid-btn" onclick="confirmCancelOrder('${escapeHtml(o.orderId)}')">${escapeHtml(t("confirmCancelBtn"))}</button>
+                </div>
+              `;
+            } else {
+              actionHtml = `<button type="button" class="danger-outline-btn" onclick="promptCancelOrder('${escapeHtml(o.orderId)}')">${escapeHtml(t("cancelOrderBtn"))}</button>`;
+            }
+          } else {
+            const lockedMsg = (!openStore && o.batchDate === curBatch)
+              ? t("cancelLockedClosed")
+              : t("cancelLockedPast");
+            actionHtml = `<span class="cancel-locked-note">${escapeHtml(lockedMsg)}</span>`;
+          }
+        }
+
+        return `
+          <div class="history-card ${isCancelled ? "is-cancelled" : ""}">
+            <div class="history-card-head">
+              <span class="history-id">${escapeHtml(o.orderId)}</span>
+              <span class="badge ${badgeClass}">${escapeHtml(badgeText)}</span>
+            </div>
+            <div class="history-meta"><strong>${escapeHtml(t("receiptName"))}：</strong>${escapeHtml(o.customerName)}</div>
+            <div class="history-meta"><strong>${escapeHtml(t("receiptPickup"))}：</strong>${escapeHtml(o.batchDate)}${o.pickupTime ? " " + escapeHtml(o.pickupTime) : ""}</div>
+            <div class="history-meta"><strong>${escapeHtml(t("receiptItems"))}：</strong>${escapeHtml(displayItems)}</div>
+            ${o.timestamp ? `<div class="history-meta" style="font-size:0.8rem;color:var(--muted);"><strong>${escapeHtml(t("orderPlacedAt"))}：</strong>${escapeHtml(o.timestamp)}</div>` : ""}
+            <div class="history-card-foot">
+              <span class="history-total">NT$ ${Number(o.totalCash || 0).toLocaleString()}</span>
+              <div>${actionHtml}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Initialize
+    loadSavedOrders();
+    loadStoreData();
+  </script>
+</body>
+</html>
