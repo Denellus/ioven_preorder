@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>i Oven 麵包預訂｜雙週麵包預訂</title>
+  <link rel="preconnect" href="https://script.google.com" crossorigin />
+  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin />
+  <link rel="dns-prefetch" href="https://script.google.com" />
+  <link rel="dns-prefetch" href="https://script.googleusercontent.com" />
   <style>
     :root {
       --bg: #faf6f0;
@@ -194,6 +198,21 @@
       display: none;
     }
 
+    .stale-sync-banner {
+      background: var(--danger-bg);
+      border: 1px solid #eabcbc;
+      color: var(--danger-text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      margin-bottom: 14px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
     /* Hero Info Card */
     .hero-card {
       background: var(--surface);
@@ -211,6 +230,13 @@
       justify-content: space-between;
       gap: 10px;
       margin-bottom: 12px;
+    }
+
+    .hero-status-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .status-pill {
@@ -231,6 +257,31 @@
     .status-pill.closed {
       background: var(--danger-bg);
       color: var(--danger-text);
+    }
+
+    .sync-pill {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--surface-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulseDot 1s ease-in-out infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 0.35; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.1); }
     }
 
     .announcement {
@@ -264,6 +315,52 @@
     .info-value {
       font-size: 0.94rem;
       font-weight: 600;
+    }
+
+    /* Shimmer Skeleton Loading */
+    @keyframes shimmer {
+      0% { background-position: -300px 0; }
+      100% { background-position: 300px 0; }
+    }
+
+    .skeleton-bar {
+      display: inline-block;
+      height: 14px;
+      border-radius: 6px;
+      background: linear-gradient(90deg, #efe7dc 25%, #f7f1e8 50%, #efe7dc 75%);
+      background-size: 600px 100%;
+      animation: shimmer 1.3s infinite linear;
+    }
+
+    .skeleton-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .skeleton-photo {
+      width: 100%;
+      height: 170px;
+      background: linear-gradient(90deg, #efe7dc 25%, #f7f1e8 50%, #efe7dc 75%);
+      background-size: 600px 100%;
+      animation: shimmer 1.3s infinite linear;
+    }
+
+    .skeleton-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .skeleton-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
     }
 
     /* Menu Section */
@@ -1140,11 +1237,21 @@
 
   <main class="container">
     <div id="demoBanner" class="demo-banner"></div>
+    <div id="staleSyncBanner" class="stale-sync-banner">
+      <span id="staleSyncText"></span>
+      <button type="button" class="secondary-btn" style="padding:5px 12px;font-size:0.82rem;" id="staleRetryBtn" onclick="loadStoreData()"></button>
+    </div>
 
     <!-- Store Info / Current Batch Banner -->
     <section class="hero-card">
       <div class="hero-header">
-        <span id="statusPill" class="status-pill open"></span>
+        <div class="hero-status-group">
+          <span id="statusPill" class="status-pill open"></span>
+          <span id="syncPill" class="sync-pill">
+            <span class="sync-dot" aria-hidden="true"></span>
+            <span id="syncPillText"></span>
+          </span>
+        </div>
         <span id="paymentTag" style="font-size: 0.86rem; color: var(--muted); font-weight: 600;"></span>
       </div>
       <div id="announcementBox" class="announcement"></div>
@@ -1174,7 +1281,7 @@
         <h2 class="section-title" id="menuHeading"></h2>
         <span class="section-note" id="menuSubnote"></span>
       </div>
-      <div id="menuContainer" class="state-box"></div>
+      <div id="menuContainer" class="menu-grid"></div>
     </section>
 
     <!-- About i Oven Footer Card -->
@@ -1340,6 +1447,8 @@
     const FB_URL = "https://www.facebook.com/ioventaiwan";
     const MAIN_SITE_URL = "https://ioventaiwan.wixsite.com/ioventaiwan";
     const STORAGE_KEY = "ioven_preorder_history_v1";
+    const STORE_CACHE_KEY = "ioven_store_cache_v1";
+    const STORE_CACHE_MAX_AGE_MS = 1000 * 60 * 60 * 24 * 7; // 7 days
 
     // =========================================================================
     // 2. BILINGUAL UI DICTIONARY (Traditional Chinese default + English)
@@ -1357,6 +1466,9 @@
         demoNotice: "目前為示範模式（尚未填入 Google Apps Script 網址）。填入網址後將自動連線至您的 Google 試算表。",
         statusOpen: "開放預訂中",
         statusClosed: "本期預訂已關閉",
+        syncingLivePill: "同步最新庫存中...",
+        syncingBtn: "同步最新庫存中...",
+        staleSyncWarn: "無法取得最新菜單與庫存，請重新整理後再預訂。",
         paymentTagPickupOnly: "💵 現場取貨・現金付款",
         paymentTagWithDelivery: "💵 現場取貨 / 外送到府・現金付款",
         pickupDate: "取貨日期",
@@ -1458,6 +1570,9 @@
         demoNotice: "Demo Mode active (APPS_SCRIPT_URL is empty). Paste your Web App URL in index.html to connect to your live Google Sheet.",
         statusOpen: "Preorders Open",
         statusClosed: "Preorders Closed",
+        syncingLivePill: "Syncing live stock...",
+        syncingBtn: "Syncing live stock...",
+        staleSyncWarn: "Could not sync latest menu & stock. Please retry before ordering.",
         paymentTagPickupOnly: "💵 Pickup Only · Cash at Pickup",
         paymentTagWithDelivery: "💵 Pickup or Delivery · Cash Payment",
         pickupDate: "Pickup Date",
@@ -1577,7 +1692,9 @@
     let cart = {};
     let checkoutDeliveryMethod = "pickup";
     let lastReceipt = null;
-    let isLoading = true;
+    let isLoading = true;       // True only on cold start with no local cache
+    let isSyncingLive = false;  // True while verifying live stock in background
+    let hasLiveSync = false;    // Becomes true once live fetch succeeds
     let loadFailed = false;
 
     // My Orders & Edit State
@@ -1659,7 +1776,38 @@
       `;
     }
 
-    /* ---------- Local Browser Memory (localStorage) ---------- */
+    /* ---------- Layer 2 Speed Upgrade: Browser Store Cache (Stale-While-Revalidate) ---------- */
+
+    function loadCachedStoreData() {
+      try {
+        const raw = localStorage.getItem(STORE_CACHE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.settings || !Array.isArray(parsed.menu)) return false;
+        if (parsed.savedAt && (Date.now() - Number(parsed.savedAt) > STORE_CACHE_MAX_AGE_MS)) {
+          return false;
+        }
+        storeSettings = parsed.settings;
+        menuItems = parsed.menu;
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function persistStoreCache(settings, menu) {
+      try {
+        localStorage.setItem(STORE_CACHE_KEY, JSON.stringify({
+          savedAt: Date.now(),
+          settings: settings,
+          menu: menu
+        }));
+      } catch (e) {
+        // Ignore storage quota / private mode errors
+      }
+    }
+
+    /* ---------- Local Browser Memory for My Orders ---------- */
 
     function loadSavedOrders() {
       try {
@@ -1726,7 +1874,9 @@
     }
 
     async function loadStoreData() {
-      isLoading = true;
+      const hasExistingData = Boolean(storeSettings && menuItems.length > 0);
+      isLoading = !hasExistingData;
+      isSyncingLive = true;
       loadFailed = false;
       renderAll();
 
@@ -1735,6 +1885,8 @@
         menuItems = DEMO_DATA.menu;
         clampCartToStock();
         isLoading = false;
+        isSyncingLive = false;
+        hasLiveSync = true;
         renderAll();
         return;
       }
@@ -1745,11 +1897,16 @@
         if (!data.success) throw new Error(data.error || "Failed to load");
         storeSettings = data.settings;
         menuItems = Array.isArray(data.menu) ? data.menu : [];
+        persistStoreCache(storeSettings, menuItems);
         clampCartToStock();
         isLoading = false;
+        isSyncingLive = false;
+        hasLiveSync = true;
+        loadFailed = false;
       } catch (err) {
         console.error(err);
         isLoading = false;
+        isSyncingLive = false;
         loadFailed = true;
       }
       renderAll();
@@ -1794,6 +1951,15 @@
         demoBanner.style.display = "none";
       }
 
+      const staleBanner = document.getElementById("staleSyncBanner");
+      if (loadFailed && storeSettings) {
+        staleBanner.style.display = "flex";
+        document.getElementById("staleSyncText").textContent = t("staleSyncWarn");
+        document.getElementById("staleRetryBtn").textContent = t("retry");
+      } else {
+        staleBanner.style.display = "none";
+      }
+
       const brandName = storeSettings
         ? (currentLang === "zh" ? storeSettings.bakeryNameZh : storeSettings.bakeryNameEn)
         : (currentLang === "zh" ? "i Oven 麵包預訂" : "i Oven Bread Preorder");
@@ -1832,10 +1998,19 @@
       document.getElementById("menuSubnote").textContent = t("menuSubnote");
 
       const pill = document.getElementById("statusPill");
+      const syncPill = document.getElementById("syncPill");
       if (storeSettings) {
         const open = isStoreOpen();
         pill.className = "status-pill " + (open ? "open" : "closed");
         pill.textContent = "● " + (open ? t("statusOpen") : t("statusClosed"));
+
+        if (isSyncingLive) {
+          syncPill.style.display = "inline-flex";
+          document.getElementById("syncPillText").textContent = t("syncingLivePill");
+        } else {
+          syncPill.style.display = "none";
+        }
+
         document.getElementById("valPickupDate").textContent = storeSettings.batchDate || "—";
         document.getElementById("valPickupTime").textContent = storeSettings.pickupTime || "—";
         document.getElementById("valPickupLoc").textContent = storeSettings.pickupLocation || "—";
@@ -1851,7 +2026,13 @@
       } else {
         pill.className = "status-pill open";
         pill.textContent = t("loading");
+        syncPill.style.display = "none";
         document.getElementById("announcementBox").style.display = "none";
+        const sk = '<span class="skeleton-bar" style="width:72%;"></span>';
+        document.getElementById("valPickupDate").innerHTML = sk;
+        document.getElementById("valPickupTime").innerHTML = sk;
+        document.getElementById("valPickupLoc").innerHTML = sk;
+        document.getElementById("valDeadline").innerHTML = sk;
       }
 
       renderMenu();
@@ -1868,16 +2049,36 @@
       }
     }
 
+    function renderSkeletonCards() {
+      let html = "";
+      for (let i = 0; i < 6; i++) {
+        html += `
+          <div class="skeleton-card" aria-hidden="true">
+            <div class="skeleton-photo"></div>
+            <div class="skeleton-body">
+              <span class="skeleton-bar" style="width:65%;height:16px;"></span>
+              <span class="skeleton-bar" style="width:42%;height:12px;"></span>
+              <div class="skeleton-footer">
+                <span class="skeleton-bar" style="width:32%;height:18px;"></span>
+                <span class="skeleton-bar" style="width:92px;height:32px;border-radius:9px;"></span>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+      return html;
+    }
+
     function renderMenu() {
       const container = document.getElementById("menuContainer");
 
       if (isLoading) {
-        container.className = "state-box";
-        container.innerHTML = `<p>${escapeHtml(t("loading"))}</p>`;
+        container.className = "menu-grid";
+        container.innerHTML = renderSkeletonCards();
         return;
       }
 
-      if (loadFailed) {
+      if (loadFailed && !menuItems.length) {
         container.className = "state-box";
         container.innerHTML = `
           <p style="margin-bottom:12px;">${escapeHtml(t("loadError"))}</p>
@@ -1894,7 +2095,7 @@
 
       const openStore = isStoreOpen();
       container.className = "menu-grid";
-      container.innerHTML = menuItems.map((item) => {
+      container.innerHTML = menuItems.map((item, idx) => {
         const capped = hasStockCap(item);
         const rem = capped ? Math.max(0, Number(item.remainingQty) || 0) : null;
         const isSoldOut = String(item.status).toLowerCase() !== "open" || (capped && rem <= 0);
@@ -1903,6 +2104,9 @@
         const packLabel = formatPackSize(item.packSize);
         const disableMinus = qty === 0 || !openStore || isSoldOut;
         const disablePlus = !openStore || isSoldOut || (capped && qty >= rem);
+        const imgLoadAttrs = idx < 3
+          ? 'loading="eager" fetchpriority="high" decoding="async"'
+          : 'loading="lazy" decoding="async"';
 
         let topBadgeHtml = "";
         if (isSoldOut) {
@@ -1914,7 +2118,7 @@
 
         return `
           <article class="item-card ${isSoldOut ? "sold-out" : ""} ${qty > 0 ? "in-cart" : ""}">
-            ${item.photoUrl ? `<img class="item-photo" src="${escapeHtml(item.photoUrl)}" alt="${escapeHtml(primaryName)}" loading="lazy" />` : ""}
+            ${item.photoUrl ? `<img class="item-photo" src="${escapeHtml(item.photoUrl)}" alt="${escapeHtml(primaryName)}" ${imgLoadAttrs} />` : ""}
             <div class="item-body">
               <div class="item-top">
                 <div>
@@ -1946,8 +2150,13 @@
       document.getElementById("cartTotalLabel").textContent = `NT$ ${totalCash.toLocaleString()}`;
 
       const btn = document.getElementById("openCheckoutBtn");
-      btn.textContent = openStore ? t("checkoutBtn") : t("closedBtn");
-      btn.disabled = !openStore || totalQty === 0;
+      if (isSyncingLive && !hasLiveSync) {
+        btn.textContent = t("syncingBtn");
+        btn.disabled = true;
+      } else {
+        btn.textContent = openStore ? t("checkoutBtn") : t("closedBtn");
+        btn.disabled = !openStore || !hasLiveSync || totalQty === 0;
+      }
     }
 
     function setCheckoutDelivery(method) {
@@ -2035,7 +2244,7 @@
 
     function openCheckout() {
       const { totalQty } = getCartTotals();
-      if (totalQty === 0 || !isStoreOpen()) return;
+      if (totalQty === 0 || !isStoreOpen() || !hasLiveSync) return;
       checkoutDeliveryMethod = "pickup";
       document.getElementById("checkoutError").style.display = "none";
       renderCheckoutLabels();
@@ -2367,6 +2576,7 @@
         }
         if (Array.isArray(data.menu)) {
           menuItems = data.menu;
+          if (storeSettings) persistStoreCache(storeSettings, menuItems);
           clampCartToStock();
         }
 
@@ -2965,8 +3175,9 @@
       }
     }
 
-    // Initialize
+    // Initialize: paint cached menu instantly if available, then sync live stock
     loadSavedOrders();
+    loadCachedStoreData();
     loadStoreData();
   </script>
 </body>
