@@ -1449,6 +1449,7 @@
     const STORAGE_KEY = "ioven_preorder_history_v1";
     const STORE_CACHE_KEY = "ioven_store_cache_v1";
     const STORE_CACHE_MAX_AGE_MS = 1000 * 60 * 60 * 24 * 7; // 7 days
+    const MIN_CONTACT_LENGTH = 6;
 
     // =========================================================================
     // 2. BILINGUAL UI DICTIONARY (Traditional Chinese default + English)
@@ -1509,6 +1510,7 @@
         submit: "確認送出預訂",
         submitting: "送出中...",
         errMissingInfo: "請完整填寫姓名與聯絡方式。",
+        errInvalidContact: "請輸入有效的電話號碼或 LINE ID（至少 6 個字元）。",
         errMissingAddress: "請填寫外送地址。",
         errNetwork: "送出失敗，請檢查網路連線後再試一次。",
         receiptTitle: "預訂成功！",
@@ -1613,6 +1615,7 @@
         submit: "Place Preorder",
         submitting: "Submitting...",
         errMissingInfo: "Please enter both your name and phone number or LINE ID.",
+        errInvalidContact: "Please enter a valid phone number or LINE ID (at least 6 characters).",
         errMissingAddress: "Please enter your delivery address.",
         errNetwork: "Could not submit your order. Please check your connection and try again.",
         receiptTitle: "Preorder Confirmed!",
@@ -1729,6 +1732,10 @@
 
     function normBatch(val) {
       return String(val || "").trim().slice(0, 10);
+    }
+
+    function normalizeContact(val) {
+      return String(val || "").trim().replace(/[\s\-()]/g, "");
     }
 
     function isStoreOpen() {
@@ -2274,6 +2281,13 @@
         return;
       }
 
+      if (normalizeContact(contact).length < MIN_CONTACT_LENGTH) {
+        errBox.textContent = t("errInvalidContact");
+        errBox.style.display = "block";
+        document.getElementById("customerContact").focus();
+        return;
+      }
+
       if (isDelivery && !deliveryAddress) {
         errBox.textContent = t("errMissingAddress");
         errBox.style.display = "block";
@@ -2375,6 +2389,9 @@
         if (!data.success) {
           if (data.code === "ITEM_SOLD_OUT" || data.code === "INSUFFICIENT_STOCK" || data.code === "STORE_CLOSED" || data.code === "DELIVERY_CLOSED") {
             loadStoreData();
+          }
+          if (data.code === "INVALID_CONTACT") {
+            throw new Error(t("errInvalidContact"));
           }
           throw new Error(data.error || t("errNetwork"));
         }
