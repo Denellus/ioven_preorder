@@ -1185,6 +1185,38 @@
       margin-bottom: 12px;
       display: none;
     }
+
+    /* Returning-Customer Auto-Fill Bar */
+    .autofill-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .autofill-clear-btn {
+      background: none;
+      border: none;
+      color: var(--accent-dark);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      text-decoration: underline;
+      padding: 0 4px;
+      flex-shrink: 0;
+    }
+
+    .autofill-clear-btn:hover {
+      color: var(--accent);
+    }
   </style>
 </head>
 <body>
@@ -1337,6 +1369,11 @@
           <input type="text" id="customerAddress" autocomplete="street-address" />
         </div>
 
+        <div id="autofillBar" class="autofill-bar" style="display: none;">
+          <span id="autofillText"></span>
+          <button type="button" id="clearAutofillBtn" class="autofill-clear-btn" onclick="clearCheckoutAutofill()"></button>
+        </div>
+
         <div class="field">
           <label for="customerName" id="lblName"></label>
           <input type="text" id="customerName" required autocomplete="name" />
@@ -1450,6 +1487,9 @@
     const STORE_CACHE_KEY = "ioven_store_cache_v1";
     const STORE_CACHE_MAX_AGE_MS = 1000 * 60 * 60 * 24 * 7; // 7 days
     const MIN_CONTACT_LENGTH = 6;
+    const LANG_STORAGE_KEY = "ioven_lang_v1";
+    const PROFILE_STORAGE_KEY = "ioven_customer_profile_v1";
+    const PROFILE_CLEARED_KEY = "ioven_profile_cleared_v1";
 
     // =========================================================================
     // 2. BILINGUAL UI DICTIONARY (Traditional Chinese default + English)
@@ -1558,7 +1598,9 @@
         editSaveBtn: "儲存修改",
         editSavingBtn: "儲存中...",
         editSuccessBanner: "✓ 訂單內容已更新並同步至店家！",
-        editFailed: "更新失敗，請稍後再試或透過 LINE 聯絡 i Oven。"
+        editFailed: "更新失敗，請稍後再試或透過 LINE 聯絡 i Oven。",
+        autofillText: "已自動填入上次訂購資料",
+        clearAutofill: "清除"
       },
       en: {
         pageTitleSuffix: "Bi-Weekly Bread Preorder",
@@ -1663,7 +1705,9 @@
         editSaveBtn: "Save Changes",
         editSavingBtn: "Saving...",
         editSuccessBanner: "✓ Your order has been updated!",
-        editFailed: "Could not update order. Please try again or contact i Oven via LINE."
+        editFailed: "Could not update order. Please try again or contact i Oven via LINE.",
+        autofillText: "Pre-filled from your last order",
+        clearAutofill: "Clear"
       }
     };
 
@@ -1689,7 +1733,7 @@
     };
 
     // App State
-    let currentLang = "zh";
+    let currentLang = loadSavedLanguage();
     let storeSettings = null;
     let menuItems = [];
     let cart = {};
@@ -1860,6 +1904,160 @@
       }
     }
 
+    /* ---------- Local Browser Memory: Language & Returning Customer Profile ---------- */
+
+    function loadSavedLanguage() {
+      try {
+        const saved = localStorage.getItem(LANG_STORAGE_KEY);
+        return (saved === "en" || saved === "zh") ? saved : "zh";
+      } catch (e) {
+        return "zh";
+      }
+    }
+
+    function saveLanguage(lang) {
+      try {
+        if (lang === "en" || lang === "zh") {
+          localStorage.setItem(LANG_STORAGE_KEY, lang);
+        }
+      } catch (e) {
+        // Ignore storage errors (e.g., private browsing mode)
+      }
+    }
+
+    function syncLanguageUi() {
+      document.documentElement.lang = currentLang === "zh" ? "zh-Hant" : "en";
+      const btnZh = document.getElementById("btnZh");
+      const btnEn = document.getElementById("btnEn");
+      if (btnZh) btnZh.classList.toggle("active", currentLang === "zh");
+      if (btnEn) btnEn.classList.toggle("active", currentLang === "en");
+    }
+
+    function loadCustomerProfile() {
+      try {
+        if (localStorage.getItem(PROFILE_CLEARED_KEY) === "1") return null;
+
+        const raw = localStorage.getItem(PROFILE_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && (parsed.customerName || parsed.contact || parsed.deliveryAddress)) {
+            return {
+              customerName: String(parsed.customerName || "").trim(),
+              contact: String(parsed.contact || "").trim(),
+              deliveryAddress: String(parsed.deliveryAddress || "").trim()
+            };
+          }
+        }
+
+        // One-time fallback to existing My Orders history for current regulars
+        const historyRaw = localStorage.getItem(STORAGE_KEY);
+        if (historyRaw) {
+          const history = JSON.parse(historyRaw);
+          if (Array.isArray(history) && history.length > 0) {
+            const latest = history[0] || {};
+            const lastWithAddr = history.find((o) => o && String(o.deliveryAddress || "").trim());
+            const fallbackProfile = {
+              customerName: String(latest.customerName || "").trim(),
+              contact: String(latest.contact || "").trim(),
+              deliveryAddress: lastWithAddr ? String(lastWithAddr.deliveryAddress).trim() : ""
+            };
+            if (fallbackProfile.customerName || fallbackProfile.contact || fallbackProfile.deliveryAddress) {
+              return fallbackProfile;
+            }
+          }
+        }
+      } catch (e) {
+        // Ignore storage / JSON parse errors
+      }
+      return null;
+    }
+
+    function saveCustomerProfile(customerName, contact, deliveryAddress) {
+      try {
+        const existing = loadCustomerProfile() || {};
+        const nextProfile = {
+          customerName: String(customerName || "").trim() || existing.customerName || "",
+          contact: String(contact || "").trim() || existing.contact || "",
+          // Preserve last saved delivery address when placing a Store Pickup order
+          deliveryAddress: String(deliveryAddress || "").trim() || existing.deliveryAddress || ""
+        };
+        localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(nextProfile));
+        localStorage.removeItem(PROFILE_CLEARED_KEY);
+      } catch (e) {
+        // Ignore storage errors (e.g., private browsing mode)
+      }
+    }
+
+    function updateSavedProfileAddressIfMatch(contact, newAddress) {
+      const addr = String(newAddress || "").trim();
+      if (!addr) return;
+      try {
+        if (localStorage.getItem(PROFILE_CLEARED_KEY) === "1") return;
+        const existing = loadCustomerProfile();
+        if (!existing) return;
+        if (normalizeContact(existing.contact).toLowerCase() === normalizeContact(contact).toLowerCase()) {
+          saveCustomerProfile(existing.customerName, existing.contact, addr);
+        }
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    function clearCustomerProfile() {
+      try {
+        localStorage.removeItem(PROFILE_STORAGE_KEY);
+        // Prevents fallback from re-importing old My Orders details until next order
+        localStorage.setItem(PROFILE_CLEARED_KEY, "1");
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    function applyCheckoutAutofill() {
+      const profile = loadCustomerProfile();
+      const bar = document.getElementById("autofillBar");
+      if (!profile) {
+        if (bar) bar.style.display = "none";
+        return;
+      }
+
+      const nameEl = document.getElementById("customerName");
+      const contactEl = document.getElementById("customerContact");
+      const addrEl = document.getElementById("customerAddress");
+
+      if (nameEl && !nameEl.value.trim() && profile.customerName) {
+        nameEl.value = profile.customerName;
+      }
+      if (contactEl && !contactEl.value.trim() && profile.contact) {
+        contactEl.value = profile.contact;
+      }
+      if (addrEl && !addrEl.value.trim() && profile.deliveryAddress) {
+        addrEl.value = profile.deliveryAddress;
+      }
+
+      const hasValues = Boolean(
+        (nameEl && nameEl.value.trim()) ||
+        (contactEl && contactEl.value.trim()) ||
+        (addrEl && addrEl.value.trim())
+      );
+      if (bar) bar.style.display = hasValues ? "flex" : "none";
+    }
+
+    function clearCheckoutAutofill() {
+      clearCustomerProfile();
+      const nameEl = document.getElementById("customerName");
+      const contactEl = document.getElementById("customerContact");
+      const addrEl = document.getElementById("customerAddress");
+      const bar = document.getElementById("autofillBar");
+      const errBox = document.getElementById("checkoutError");
+      if (nameEl) nameEl.value = "";
+      if (contactEl) contactEl.value = "";
+      if (addrEl) addrEl.value = "";
+      if (bar) bar.style.display = "none";
+      if (errBox) errBox.style.display = "none";
+      if (nameEl) nameEl.focus();
+    }
+
     /* ---------- Store & Menu Logic ---------- */
 
     function formatPackSize(raw) {
@@ -1874,9 +2072,8 @@
 
     function setLanguage(lang) {
       currentLang = lang === "en" ? "en" : "zh";
-      document.documentElement.lang = currentLang === "zh" ? "zh-Hant" : "en";
-      document.getElementById("btnZh").classList.toggle("active", currentLang === "zh");
-      document.getElementById("btnEn").classList.toggle("active", currentLang === "en");
+      saveLanguage(currentLang);
+      syncLanguageUi();
       renderAll();
     }
 
@@ -2197,6 +2394,11 @@
       document.getElementById("lblAddress").textContent = t("addressLabel");
       addressInput.placeholder = t("addressPlaceholder");
 
+      const autofillTextEl = document.getElementById("autofillText");
+      const clearAutofillBtn = document.getElementById("clearAutofillBtn");
+      if (autofillTextEl) autofillTextEl.textContent = t("autofillText");
+      if (clearAutofillBtn) clearAutofillBtn.textContent = t("clearAutofill");
+
       document.getElementById("lblName").textContent = t("nameLabel");
       document.getElementById("customerName").placeholder = t("namePlaceholder");
       document.getElementById("lblContact").textContent = t("contactLabel");
@@ -2255,6 +2457,7 @@
       checkoutDeliveryMethod = "pickup";
       document.getElementById("checkoutError").style.display = "none";
       renderCheckoutLabels();
+      applyCheckoutAutofill();
       renderCheckoutSummary();
       document.getElementById("checkoutModal").classList.add("show");
     }
@@ -2371,6 +2574,7 @@
           canCancel: true,
           canEdit: true
         });
+        saveCustomerProfile(customerName, contact, deliveryAddress);
         submitBtn.disabled = false;
         submitBtn.textContent = t("submit");
         closeCheckout();
@@ -2435,6 +2639,7 @@
           canCancel: true,
           canEdit: true
         });
+        saveCustomerProfile(customerName, contact, lastReceipt.deliveryAddress);
 
         closeCheckout();
         showReceipt();
@@ -3122,6 +3327,7 @@
             : o
         );
         persistSavedOrders();
+        updateSavedProfileAddressIfMatch(target.contact, newAddress);
         isSavingEdit = false;
         editingOrderId = null;
         document.getElementById("editOrderModal").classList.remove("show");
@@ -3178,6 +3384,7 @@
             : o
         );
         persistSavedOrders();
+        updateSavedProfileAddressIfMatch(target.contact, data.deliveryAddress !== undefined ? data.deliveryAddress : newAddress);
 
         isSavingEdit = false;
         editingOrderId = null;
@@ -3192,7 +3399,8 @@
       }
     }
 
-    // Initialize: paint cached menu instantly if available, then sync live stock
+    // Initialize: sync saved language, paint cached menu instantly if available, then sync live stock
+    syncLanguageUi();
     loadSavedOrders();
     loadCachedStoreData();
     loadStoreData();
