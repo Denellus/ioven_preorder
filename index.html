@@ -1250,6 +1250,121 @@
       border-color: #9fd3ad;
       color: var(--success-text);
     }
+
+    /* Tap-to-Zoom Photo Button & Fullscreen Lightbox */
+    .item-photo-btn {
+      position: relative;
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: none;
+      background: var(--surface-soft);
+      cursor: zoom-in;
+      overflow: hidden;
+    }
+
+    .item-photo-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    .item-photo-btn .item-photo {
+      transition: transform 0.2s ease;
+    }
+
+    .item-photo-btn:hover .item-photo {
+      transform: scale(1.03);
+    }
+
+    .photo-zoom-hint {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(30, 22, 18, 0.62);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 600;
+      pointer-events: none;
+      backdrop-filter: blur(2px);
+    }
+
+    .lightbox-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 14, 11, 0.88);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+      z-index: 60;
+    }
+
+    .lightbox-backdrop.show {
+      display: flex;
+    }
+
+    .lightbox-close {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(30, 22, 18, 0.72);
+      color: #fff;
+      font-size: 1.4rem;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .lightbox-close:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .lightbox-content {
+      max-width: min(92vw, 820px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .lightbox-img {
+      max-width: 100%;
+      max-height: 76vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 12px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+      background: #1e1612;
+    }
+
+    .lightbox-caption {
+      text-align: center;
+      color: #fff;
+      max-width: 600px;
+    }
+
+    .lightbox-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .lightbox-meta {
+      font-size: 0.86rem;
+      color: rgba(255, 255, 255, 0.8);
+      margin-top: 2px;
+    }
   </style>
 </head>
 <body>
@@ -1511,6 +1626,18 @@
     </div>
   </div>
 
+  <!-- Fullscreen Photo Lightbox -->
+  <div class="lightbox-backdrop" id="photoLightbox" role="dialog" aria-modal="true" onclick="handleLightboxBackdropClick(event)">
+    <button type="button" class="lightbox-close" id="lightboxCloseBtn" onclick="closePhotoLightbox()" aria-label="Close">×</button>
+    <div class="lightbox-content">
+      <img class="lightbox-img" id="lightboxImg" src="" alt="" />
+      <div class="lightbox-caption">
+        <div class="lightbox-title" id="lightboxTitle"></div>
+        <div class="lightbox-meta" id="lightboxMeta"></div>
+      </div>
+    </div>
+  </div>
+
   <script>
     // =========================================================================
     // 1. LIVE GOOGLE APPS SCRIPT, LINE, FACEBOOK & MAIN WIX WEBSITE LINKS
@@ -1639,7 +1766,9 @@
         clearAutofill: "清除",
         copyForLineBtn: "複製訂單內容（貼到 LINE）",
         copiedForLineBtn: "✓ 已複製！可直接貼到 LINE",
-        copyFailedMsg: "此瀏覽器無法自動複製，請截圖或長按選取文字"
+        copyFailedMsg: "此瀏覽器無法自動複製，請截圖或長按選取文字",
+        zoomPhotoHint: "點擊放大",
+        zoomPhotoAria: (name) => `放大檢視 ${name} 照片`
       },
       en: {
         pageTitleSuffix: "Bi-Weekly Bread Preorder",
@@ -1749,7 +1878,9 @@
         clearAutofill: "Clear",
         copyForLineBtn: "Copy Order Summary for LINE",
         copiedForLineBtn: "✓ Copied! Ready to paste into LINE",
-        copyFailedMsg: "Auto-copy unavailable here — please screenshot instead"
+        copyFailedMsg: "Auto-copy unavailable here — please screenshot instead",
+        zoomPhotoHint: "Tap to zoom",
+        zoomPhotoAria: (name) => `Zoom photo of ${name}`
       }
     };
 
@@ -1783,6 +1914,7 @@
     let lastReceipt = null;
     let copyReceiptTimer = null;
     let receiptCopyState = "idle"; // "idle" | "copied" | "failed"
+    let lightboxItemId = null;
     let isLoading = true;       // True only on cold start with no local cache
     let isSyncingLive = false;  // True while verifying live stock in background
     let hasLiveSync = false;    // Becomes true once live fetch succeeds
@@ -1842,6 +1974,13 @@
 
     function hasStockCap(item) {
       return item && item.maxQty !== null && item.maxQty !== undefined && item.remainingQty !== null && item.remainingQty !== undefined;
+    }
+
+    function isItemSoldOut(item) {
+      if (!item) return true;
+      const capped = hasStockCap(item);
+      const rem = capped ? Math.max(0, Number(item.remainingQty) || 0) : null;
+      return String(item.status).toLowerCase() !== "open" || (capped && rem <= 0);
     }
 
     function clampCartToStock() {
@@ -2295,6 +2434,9 @@
       if (document.getElementById("editOrderModal").classList.contains("show")) {
         renderEditOrderModal();
       }
+      if (lightboxItemId && document.getElementById("photoLightbox").classList.contains("show")) {
+        renderPhotoLightbox();
+      }
     }
 
     function renderSkeletonCards() {
@@ -2342,11 +2484,12 @@
       }
 
       const openStore = isStoreOpen();
+      const sortedMenu = [...menuItems].sort((a, b) => Number(isItemSoldOut(a)) - Number(isItemSoldOut(b)));
       container.className = "menu-grid";
-      container.innerHTML = menuItems.map((item, idx) => {
+      container.innerHTML = sortedMenu.map((item, idx) => {
         const capped = hasStockCap(item);
         const rem = capped ? Math.max(0, Number(item.remainingQty) || 0) : null;
-        const isSoldOut = String(item.status).toLowerCase() !== "open" || (capped && rem <= 0);
+        const isSoldOut = isItemSoldOut(item);
         const qty = cart[item.id] || 0;
         const primaryName = currentLang === "zh" ? item.nameZh : (item.nameEn || item.nameZh);
         const packLabel = formatPackSize(item.packSize);
@@ -2364,9 +2507,23 @@
           topBadgeHtml = `<span class="badge ${lowClass}">${escapeHtml(t("stockLeft")(rem))}</span>`;
         }
 
+        const photoHtml = item.photoUrl
+          ? `
+            <button
+              type="button"
+              class="item-photo-btn"
+              onclick="openPhotoLightbox('${escapeHtml(item.id)}')"
+              aria-label="${escapeHtml(t("zoomPhotoAria")(primaryName))}"
+            >
+              <img class="item-photo" src="${escapeHtml(item.photoUrl)}" alt="${escapeHtml(primaryName)}" ${imgLoadAttrs} />
+              <span class="photo-zoom-hint" aria-hidden="true">🔍 ${escapeHtml(t("zoomPhotoHint"))}</span>
+            </button>
+          `
+          : "";
+
         return `
           <article class="item-card ${isSoldOut ? "sold-out" : ""} ${qty > 0 ? "in-cart" : ""}">
-            ${item.photoUrl ? `<img class="item-photo" src="${escapeHtml(item.photoUrl)}" alt="${escapeHtml(primaryName)}" ${imgLoadAttrs} />` : ""}
+            ${photoHtml}
             <div class="item-body">
               <div class="item-top">
                 <div>
@@ -2389,6 +2546,56 @@
         `;
       }).join("");
     }
+
+    function renderPhotoLightbox() {
+      if (!lightboxItemId) return;
+      const item = menuItems.find((m) => m.id === lightboxItemId);
+      if (!item || !item.photoUrl) {
+        closePhotoLightbox();
+        return;
+      }
+      const primaryName = currentLang === "zh" ? item.nameZh : (item.nameEn || item.nameZh);
+      const packLabel = formatPackSize(item.packSize);
+      const metaParts = [`NT$ ${Number(item.price).toLocaleString()}`];
+      if (packLabel) metaParts.push(packLabel);
+      if (item.description) metaParts.push(item.description);
+
+      const imgEl = document.getElementById("lightboxImg");
+      imgEl.src = item.photoUrl;
+      imgEl.alt = primaryName;
+      document.getElementById("lightboxTitle").textContent = primaryName;
+      document.getElementById("lightboxMeta").textContent = metaParts.join(" · ");
+    }
+
+    function openPhotoLightbox(itemId) {
+      const item = menuItems.find((m) => m.id === itemId);
+      if (!item || !item.photoUrl) return;
+      lightboxItemId = itemId;
+      renderPhotoLightbox();
+      document.getElementById("photoLightbox").classList.add("show");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closePhotoLightbox() {
+      lightboxItemId = null;
+      const box = document.getElementById("photoLightbox");
+      if (box) box.classList.remove("show");
+      const imgEl = document.getElementById("lightboxImg");
+      if (imgEl) imgEl.removeAttribute("src");
+      document.body.style.overflow = "";
+    }
+
+    function handleLightboxBackdropClick(event) {
+      if (event.target && event.target.id === "photoLightbox") {
+        closePhotoLightbox();
+      }
+    }
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && lightboxItemId) {
+        closePhotoLightbox();
+      }
+    });
 
     function renderCartBar() {
       const { totalQty, totalCash } = getCartTotals();
