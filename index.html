@@ -1217,6 +1217,39 @@
     .autofill-clear-btn:hover {
       color: var(--accent);
     }
+
+    /* Receipt Copy-for-LINE Button */
+    .receipt-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .copy-line-btn {
+      width: 100%;
+      background: #f2fbf4;
+      color: #067a34;
+      border: 1.5px solid #bfe3c8;
+      border-radius: 11px;
+      padding: 11px 18px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .copy-line-btn:hover {
+      background: #06c755;
+      border-color: #06c755;
+      color: #fff;
+    }
+
+    .copy-line-btn.copied {
+      background: var(--success-bg);
+      border-color: #9fd3ad;
+      color: var(--success-text);
+    }
   </style>
 </head>
 <body>
@@ -1405,7 +1438,10 @@
       <div class="receipt-id" id="receiptOrderId"></div>
       <div class="receipt-details" id="receiptDetails"></div>
       <p class="cash-reminder" id="receiptScreenshotNote"></p>
-      <button type="button" class="primary-btn" style="width: 100%;" id="btnNewOrder" onclick="finishOrder()"></button>
+      <div class="receipt-actions">
+        <button type="button" class="copy-line-btn" id="btnCopyLineOrder" onclick="copyReceiptForLine()"></button>
+        <button type="button" class="primary-btn" style="width: 100%;" id="btnNewOrder" onclick="finishOrder()"></button>
+      </div>
     </div>
   </div>
 
@@ -1600,7 +1636,10 @@
         editSuccessBanner: "✓ 訂單內容已更新並同步至店家！",
         editFailed: "更新失敗，請稍後再試或透過 LINE 聯絡 i Oven。",
         autofillText: "已自動填入上次訂購資料",
-        clearAutofill: "清除"
+        clearAutofill: "清除",
+        copyForLineBtn: "複製訂單內容（貼到 LINE）",
+        copiedForLineBtn: "✓ 已複製！可直接貼到 LINE",
+        copyFailedMsg: "此瀏覽器無法自動複製，請截圖或長按選取文字"
       },
       en: {
         pageTitleSuffix: "Bi-Weekly Bread Preorder",
@@ -1707,7 +1746,10 @@
         editSuccessBanner: "✓ Your order has been updated!",
         editFailed: "Could not update order. Please try again or contact i Oven via LINE.",
         autofillText: "Pre-filled from your last order",
-        clearAutofill: "Clear"
+        clearAutofill: "Clear",
+        copyForLineBtn: "Copy Order Summary for LINE",
+        copiedForLineBtn: "✓ Copied! Ready to paste into LINE",
+        copyFailedMsg: "Auto-copy unavailable here — please screenshot instead"
       }
     };
 
@@ -1739,6 +1781,8 @@
     let cart = {};
     let checkoutDeliveryMethod = "pickup";
     let lastReceipt = null;
+    let copyReceiptTimer = null;
+    let receiptCopyState = "idle"; // "idle" | "copied" | "failed"
     let isLoading = true;       // True only on cold start with no local cache
     let isSyncingLive = false;  // True while verifying live stock in background
     let hasLiveSync = false;    // Becomes true once live fetch succeeds
@@ -2551,6 +2595,7 @@
           summaryZh,
           summaryEn,
           items: localItems,
+          notes,
           lines
         };
         addOrderToHistory({
@@ -2615,6 +2660,7 @@
           summaryZh: data.summary || summaryZh,
           summaryEn: data.summaryEn || summaryEn,
           items: Array.isArray(data.items) && data.items.length ? data.items : localItems,
+          notes,
           lines
         };
 
@@ -2653,6 +2699,11 @@
     }
 
     function showReceipt() {
+      if (copyReceiptTimer) {
+        clearTimeout(copyReceiptTimer);
+        copyReceiptTimer = null;
+      }
+      receiptCopyState = "idle";
       renderReceiptModal();
       document.getElementById("receiptModal").classList.add("show");
     }
@@ -2695,10 +2746,114 @@
       `;
 
       document.getElementById("receiptScreenshotNote").textContent = t("receiptScreenshot");
+      updateCopyReceiptButton();
       document.getElementById("btnNewOrder").textContent = t("newOrderBtn");
     }
 
+    function buildLineOrderText(receipt) {
+      if (!receipt) return "";
+      const isZh = currentLang === "zh";
+      const sep = isZh ? "：" : ": ";
+      const brandName = storeSettings
+        ? (isZh ? storeSettings.bakeryNameZh : storeSettings.bakeryNameEn)
+        : (isZh ? "i Oven 麵包預訂" : "i Oven Bread Preorder");
+      const header = isZh ? `【${brandName}】` : `[${brandName}]`;
+      const isDelivery = receipt.deliveryMethod === "delivery" || Boolean(receipt.deliveryAddress);
+
+      const lines = [
+        header,
+        `${t("receiptOrderNo")}${sep}${receipt.orderId}`,
+        `${t("receiptName")}${sep}${receipt.customerName}`,
+        `${t("receiptMethod")}${sep}${isDelivery ? t("receiptMethodDelivery") : t("receiptMethodPickup")}`
+      ];
+
+      if (isDelivery) {
+        lines.push(`${t("receiptDateOnly")}${sep}${receipt.batchDate}`);
+        lines.push(`${t("receiptAddress")}${sep}${receipt.deliveryAddress}`);
+      } else {
+        lines.push(`${t("receiptPickup")}${sep}${`${receipt.batchDate || ""} ${receipt.pickupTime || ""}`.trim()}`);
+        lines.push(`${t("receiptLocation")}${sep}${receipt.pickupLocation}`);
+      }
+
+      const itemLines = (receipt.lines || []).map(({ item, qty }) => {
+        const name = isZh ? item.nameZh : (item.nameEn || item.nameZh);
+        return `- ${name} × ${qty}`;
+      });
+      lines.push(`${t("receiptItems")}${sep}`);
+      itemLines.forEach((l) => lines.push(l));
+
+      if (isDelivery && Number(receipt.deliveryFee) > 0) {
+        lines.push(`${t("receiptDeliveryFee")}${sep}NT$ ${Number(receipt.deliveryFee).toLocaleString()}`);
+      }
+      if (receipt.notes) {
+        lines.push(`${t("receiptNotes")}${sep}${receipt.notes}`);
+      }
+      lines.push(`${t("receiptTotal")}${sep}NT$ ${Number(receipt.totalCash).toLocaleString()}`);
+
+      return lines.join("\n");
+    }
+
+    async function writeTextToClipboard(text) {
+      if (window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (e) {
+          // Fall through to legacy textarea copy (e.g., LINE in-app browser)
+        }
+      }
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-9999px";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        return Boolean(ok);
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function updateCopyReceiptButton() {
+      const btn = document.getElementById("btnCopyLineOrder");
+      if (!btn) return;
+      btn.classList.toggle("copied", receiptCopyState === "copied");
+      if (receiptCopyState === "copied") {
+        btn.textContent = t("copiedForLineBtn");
+      } else if (receiptCopyState === "failed") {
+        btn.textContent = t("copyFailedMsg");
+      } else {
+        btn.textContent = t("copyForLineBtn");
+      }
+    }
+
+    async function copyReceiptForLine() {
+      if (!lastReceipt) return;
+      const text = buildLineOrderText(lastReceipt);
+      const ok = await writeTextToClipboard(text);
+      receiptCopyState = ok ? "copied" : "failed";
+      updateCopyReceiptButton();
+      if (copyReceiptTimer) clearTimeout(copyReceiptTimer);
+      copyReceiptTimer = setTimeout(() => {
+        receiptCopyState = "idle";
+        copyReceiptTimer = null;
+        updateCopyReceiptButton();
+      }, 2500);
+    }
+
     function finishOrder() {
+      if (copyReceiptTimer) {
+        clearTimeout(copyReceiptTimer);
+        copyReceiptTimer = null;
+      }
+      receiptCopyState = "idle";
       document.getElementById("receiptModal").classList.remove("show");
       cart = {};
       checkoutDeliveryMethod = "pickup";
